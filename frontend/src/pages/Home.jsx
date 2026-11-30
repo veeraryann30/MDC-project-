@@ -85,19 +85,19 @@ export default function Home({ setActivePage, setScanResult, theme, toggleTheme,
 
         {/* 5. ARCHITECTURE - quiet closing statement */}
         <section className="ctp-dark bg-ctp-bg text-ctp-text border-t border-ctp-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col items-center gap-6 text-center">
             <div className="space-y-2">
               <h3 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em]">
                 Built on zero-execution verification.
               </h3>
-              <p className="text-sm sm:text-[15px] text-ctp-text-2 max-w-xl leading-relaxed">
+              <p className="mx-auto max-w-xl text-[length:var(--ctp-text-body)] text-ctp-text-2 leading-relaxed">
                 Unlike scanners that fetch the page, Catch the Phish inspects the structure of a link without ever opening it.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActivePage('about')}
-              className="inline-flex items-center h-11 px-6 rounded-full border border-ctp-border-strong text-sm font-medium text-ctp-text hover:bg-ctp-surface-2 transition-colors cursor-pointer shrink-0"
+              className="ctp-btn ctp-btn-ghost h-11 px-6 text-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-accent"
             >
               Explore architecture
             </button>

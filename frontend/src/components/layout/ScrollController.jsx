@@ -28,7 +28,8 @@ export default function ScrollController({ activePage, theme = 'dark' }) {
           const pct = docHeight > 0 ? Math.min(Math.max((currentScroll / docHeight) * 100, 0), 100) : 0;
           
           setScrollPercent(pct);
-          setShowScrollTop(currentScroll > 220);
+          // Appear only once the first screen (the hero) is scrolled past
+          setShowScrollTop(currentScroll > window.innerHeight * 0.9);
           ticking = false;
         });
         ticking = true;
@@ -171,14 +172,15 @@ export default function ScrollController({ activePage, theme = 'dark' }) {
 
       {/* Floating Tactical HUD "Scroll to Top" Controller with Apple Aesthetics */}
       <div 
-        className={`fixed bottom-6 right-6 z-40 transition-all duration-300 transform ${
-          showScrollTop 
-            ? 'opacity-100 translate-y-0 pointer-events-auto' 
-            : 'opacity-0 translate-y-6 pointer-events-none'
+        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 transition-all duration-300 transform ${
+          showScrollTop
+            ? 'opacity-100 translate-y-0 pointer-events-auto visible'
+            : 'opacity-0 translate-y-6 pointer-events-none invisible'
         }`}
       >
         <button
           onClick={scrollToTop}
+          tabIndex={showScrollTop ? 0 : -1}
           className="ctp-dark group relative p-2 rounded-full bg-ctp-bg/90 backdrop-blur-md border border-ctp-border text-ctp-text hover:border-ctp-border-strong transition-colors duration-200 cursor-pointer flex items-center justify-center shadow-[var(--ctp-shadow)] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ctp-accent"
           title="Scroll to Top"
           aria-label="Scroll back to top"

@@ -37,7 +37,7 @@ export default function LandingFooter({ setActivePage, tone = 'light' }) {
             <p className={`${dark ? 'text-ctp-text-2' : 'text-[#64748B]'} text-xs leading-relaxed max-w-sm font-sans`}>
               Next-generation digital threat intelligence and phishing verification platform. Built with zero-execution static analysis and transparent forensic machine learning.
             </p>
-            <div className={`flex items-center gap-2.5 text-[11px] font-mono px-3 py-1 rounded-full w-fit border ${dark ? 'text-ctp-text-2 border-ctp-border' : 'text-[#2563EB] bg-[#F5F9FF] border-[#DBEAFE]'}`}>
+            <div className={`flex items-center gap-2.5 text-xs font-mono px-3 py-1 rounded-full w-fit border ${dark ? 'text-ctp-text-2 border-ctp-border' : 'text-[#2563EB] bg-[#F5F9FF] border-[#DBEAFE]'}`}>
               <span className={`inline-block w-1.5 h-1.5 rounded-full ${dark ? 'bg-ctp-accent' : 'bg-[#2563EB]'}`} />
               <span className="font-semibold">DETECT · ANALYZE · PROTECT</span>
             </div>
@@ -45,7 +45,7 @@ export default function LandingFooter({ setActivePage, tone = 'light' }) {
 
           {/* Quick Navigation */}
           <div className="md:col-span-2 space-y-3">
-            <h4 className={`text-[11px] font-mono uppercase tracking-widest ${head} font-bold`}>
+            <h4 className={`text-xs font-mono uppercase tracking-widest ${head} font-bold`}>
               Navigation
             </h4>
             <ul className="space-y-2 font-sans text-xs">
@@ -94,7 +94,7 @@ export default function LandingFooter({ setActivePage, tone = 'light' }) {
 
           {/* Services */}
           <div className="md:col-span-3 space-y-3">
-            <h4 className={`text-[11px] font-mono uppercase tracking-widest ${head} font-bold`}>
+            <h4 className={`text-xs font-mono uppercase tracking-widest ${head} font-bold`}>
               Services
             </h4>
             <ul className="space-y-2 font-sans text-xs">
@@ -119,7 +119,7 @@ export default function LandingFooter({ setActivePage, tone = 'light' }) {
 
           {/* Social Links & Trust */}
           <div className="md:col-span-2 space-y-3">
-            <h4 className={`text-[11px] font-mono uppercase tracking-widest ${head} font-bold`}>
+            <h4 className={`text-xs font-mono uppercase tracking-widest ${head} font-bold`}>
               Resources
             </h4>
             <ul className="space-y-2 font-sans text-xs">
@@ -155,7 +155,7 @@ export default function LandingFooter({ setActivePage, tone = 'light' }) {
         </div>
 
         {/* Bottom Bar: Disclaimer & Copyright */}
-        <div className={`pt-8 border-t ${rule} flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-mono ${dark ? 'text-ctp-muted' : 'text-[#64748B]'}`}>
+        <div className={`pt-8 border-t ${rule} flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono ${dark ? 'text-ctp-muted' : 'text-[#64748B]'}`}>
           <p>
             © {currentYear} CATCH THE PHISH. All rights reserved. Zero-Execution Verification Architecture.
           </p>

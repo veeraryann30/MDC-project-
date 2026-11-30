@@ -80,7 +80,7 @@ export default function HeroSection({ onScan, onExplore }) {
         />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 lg:min-h-[calc(100svh-68px)] grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6 py-16 sm:py-20">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 lg:min-h-[calc(100svh-68px-7rem)] grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6 py-16 sm:py-20 lg:pb-8">
         <div className="lg:col-span-7 flex flex-col items-start">
           <motion.div {...anim(0)} className="flex items-center gap-2.5 text-[13px] text-ctp-text-2 tracking-wide">
             <span className="relative flex h-1.5 w-1.5">

@@ -74,7 +74,7 @@ export default function FeatureCards({ setActivePage }) {
 
   return (
     <section id="protection-overview" className="ctp-dark bg-ctp-bg text-ctp-text border-t border-ctp-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-20 sm:pb-28">
         <div className="max-w-2xl">
           <motion.p
             initial={reduced ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}

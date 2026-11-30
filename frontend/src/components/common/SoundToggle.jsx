@@ -45,12 +45,12 @@ export default function SoundToggle({ variant = 'pill', className = '' }) {
     <button
       type="button"
       aria-pressed={on}
-      aria-label={label}
+      aria-label="Sound effects"
       title={label}
       onClick={toggle}
-      className={`inline-flex items-center gap-1.5 rounded-full border border-ctp-border px-2.5 py-1 text-[12px] text-ctp-text-2 transition-colors duration-200 hover:border-ctp-border-strong hover:text-ctp-text cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-accent ${className}`}
+      className={`ctp-btn ctp-btn-quiet h-9 gap-1.5 px-3 text-[length:var(--ctp-text-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-accent ${className}`}
     >
-      <Icon className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+      <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
       Sound {on ? 'on' : 'off'}
     </button>
   );

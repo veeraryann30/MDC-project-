@@ -95,13 +95,13 @@ export default function UrlScanner({ onScanComplete, initialUrl = '' }) {
         <div className="mt-3" aria-live="polite">
           {loading && (
             <div className="space-y-2.5">
-              <div className="flex items-center gap-3 text-[12px] text-ctp-text-2">
+              <div className="flex items-center gap-3 text-xs text-ctp-text-2">
                 <div className="ctp-indeterminate relative h-px flex-1 overflow-hidden bg-ctp-border" role="progressbar" aria-label="Scanning" />
                 <span className="font-mono tabular-nums text-ctp-text-muted">Analyzing {elapsed.toFixed(1)}s</span>
               </div>
               <ul className="flex flex-wrap gap-2">
                 {ENGINE_STAGES.map((s, i) => (
-                  <li key={s} className="flex items-center gap-1.5 rounded-full border border-ctp-border px-2.5 py-1 text-[12px] text-ctp-text-2">
+                  <li key={s} className="flex items-center gap-1.5 rounded-full border border-ctp-border px-2.5 py-1 text-xs text-ctp-text-2">
                     <span className="ctp-run-dot" style={{ animationDelay: `${i * 0.18}s` }} />
                     {s}
                   </li>
