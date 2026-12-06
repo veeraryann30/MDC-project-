@@ -15,8 +15,8 @@ export default function Footer({ setActivePage }) {
             <p className="text-xs text-[#64748B] leading-relaxed">
               Transparent phishing URL and QR detection powered by lexical inspection, brand verification, and machine learning inference.
             </p>
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#2563EB] bg-[#F5F9FF] px-3 py-1 rounded-full border border-[#DBEAFE] w-fit">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+            <div className="flex items-center gap-1.5 text-[10px] font-mono text-ctp-accent-text bg-[#F5F9FF] px-3 py-1 rounded-full border border-[#DBEAFE] w-fit">
+              <span className="w-1.5 h-1.5 rounded-full bg-ctp-accent-solid" />
               <span className="font-semibold">Zero-Execution Protocol</span>
             </div>
           </div>
@@ -28,27 +28,27 @@ export default function Footer({ setActivePage }) {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <button onClick={() => setActivePage('home')} className="hover:text-[#2563EB] transition-colors cursor-pointer">
+                <button onClick={() => setActivePage('home')} className="hover:text-ctp-text transition-colors cursor-pointer">
                   Landing Page
                 </button>
               </li>
               <li>
-                <button onClick={() => setActivePage('dashboard')} className="hover:text-[#2563EB] transition-colors cursor-pointer">
+                <button onClick={() => setActivePage('dashboard')} className="hover:text-ctp-text transition-colors cursor-pointer">
                   Services Hub
                 </button>
               </li>
               <li>
-                <button onClick={() => setActivePage('scanner')} className="hover:text-[#2563EB] transition-colors cursor-pointer">
+                <button onClick={() => setActivePage('scanner')} className="hover:text-ctp-text transition-colors cursor-pointer">
                   URL Scanner
                 </button>
               </li>
               <li>
-                <button onClick={() => setActivePage('qr-scanner')} className="hover:text-[#2563EB] transition-colors cursor-pointer">
+                <button onClick={() => setActivePage('qr-scanner')} className="hover:text-ctp-text transition-colors cursor-pointer">
                   QR Scanner
                 </button>
               </li>
               <li>
-                <button onClick={() => setActivePage('history')} className="hover:text-[#2563EB] transition-colors cursor-pointer">
+                <button onClick={() => setActivePage('history')} className="hover:text-ctp-text transition-colors cursor-pointer">
                   Audit History
                 </button>
               </li>
@@ -62,7 +62,7 @@ export default function Footer({ setActivePage }) {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <button onClick={() => setActivePage('threat-intel')} className="hover:text-[#2563EB] transition-colors cursor-pointer">
+                <button onClick={() => setActivePage('threat-intel')} className="hover:text-ctp-text transition-colors cursor-pointer">
                   Threat Intel
                 </button>
               </li>
@@ -72,7 +72,7 @@ export default function Footer({ setActivePage }) {
           {/* Safety & Protocol */}
           <div className="space-y-2">
             <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#111827] font-mono flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Lock className="w-3.5 h-3.5 text-ctp-accent-text" />
               <span>Zero-Execution Protocol</span>
             </h4>
             <p className="text-xs text-[#64748B] leading-relaxed">
@@ -81,7 +81,7 @@ export default function Footer({ setActivePage }) {
             <div className="pt-2">
               <button
                 onClick={() => setActivePage('about')}
-                className="inline-flex items-center gap-1 text-xs text-[#2563EB] hover:text-[#1E40AF] font-medium"
+                className="inline-flex items-center gap-1 text-xs text-ctp-accent-text hover:text-ctp-text-2 font-medium"
               >
                 <span>Read security specifications</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

@@ -28,7 +28,7 @@ export default function ThreatTrace({
       <div className={`flex items-center gap-2 text-xs font-mono ${className}`}>
         <div className="relative w-24 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
           <div 
-            className="absolute top-0 bottom-0 left-0 bg-[#2563EB] transition-all duration-300 ease-out"
+            className="absolute top-0 bottom-0 left-0 bg-ctp-accent-solid transition-all duration-300 ease-out"
             style={{ width: isScanning ? `${progressPercent}%` : (stage >= 4 ? '100%' : '0%') }}
           />
         </div>
@@ -48,7 +48,7 @@ export default function ThreatTrace({
 
         {/* Active Animated Progress Line in Primary Blue */}
         <div 
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-[2px] bg-[#2563EB] transition-all duration-300 ease-out z-0"
+          className="absolute left-3 top-1/2 -translate-y-1/2 h-[2px] bg-ctp-accent-solid transition-all duration-300 ease-out z-0"
           style={{ 
             width: isScanning || stage >= 4 
               ? `calc(${progressPercent}% * (100% - 24px) / 100)` 
@@ -72,7 +72,7 @@ export default function ThreatTrace({
                   isCompleted
                     ? 'bg-[#F0FDF4] border-2 border-[#16A34A] text-[#16A34A] shadow-xs'
                     : isActive
-                    ? 'bg-white border-2 border-[#2563EB] text-[#2563EB] shadow-[0_0_10px_rgba(37,99,235,0.4)] scale-110'
+                    ? 'bg-white border-2 border-ctp-accent text-ctp-accent-text shadow-[0_0_10px_rgba(37,99,235,0.4)] scale-110'
                     : 'bg-[#F5F9FF] border border-[#E2E8F0] text-[#64748B]'
                 }`}
               >
@@ -88,7 +88,7 @@ export default function ThreatTrace({
                 <span 
                   className={`text-[11px] font-mono tracking-tight block transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#2563EB] font-bold'
+                      ? 'text-ctp-accent-text font-bold'
                       : isCompleted
                       ? 'text-[#16A34A] font-medium'
                       : 'text-[#64748B]'

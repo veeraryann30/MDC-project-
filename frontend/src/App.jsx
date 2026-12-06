@@ -7,6 +7,7 @@ import LandingNavbar from './components/layout/LandingNavbar';
 import LandingFooter from './components/layout/LandingFooter';
 import ScrollController from './components/layout/ScrollController';
 import AboutModal from './components/common/AboutModal';
+import CommandPalette from './components/common/CommandPalette';
 import { playScanResultSound, unlockAudio } from './lib/sound';
 
 // Pages. Home loads eagerly (landing); every other page is split into its own chunk
@@ -21,6 +22,7 @@ const Analytics = lazy(() => import('./pages/Analytics'));
 const Learn = lazy(() => import('./pages/Learn'));
 const Settings = lazy(() => import('./pages/Settings'));
 const About = lazy(() => import('./pages/About'));
+const Services = lazy(() => import('./pages/Services'));
 const PhishTrace = lazy(() => import('./pages/PhishTrace'));
 const InvestmentScanner = lazy(() => import('./pages/InvestmentScanner'));
 
@@ -39,6 +41,7 @@ export default function App() {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.replace('#', '').toLowerCase();
       if (hash === 'about' || hash === 'about-the-project') return 'about';
+      if (hash === 'services') return 'services';
       if ([
         'scanner', 'bulk-scanner', 'qr-scanner', 'qr', 'investment-scanner',
         'phish-trace', 'dashboard', 'history', 
@@ -244,6 +247,23 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Command palette (Ctrl/Cmd+K, or the search pill in the top bar)
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    const onOpen = () => setPaletteOpen(true);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('ctp:palette', onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('ctp:palette', onOpen);
+    };
+  }, []);
   const renderPage = () => {
     switch (activePage) {
       case 'home':
@@ -282,6 +302,16 @@ export default function App() {
     }
   };
 
+  const paletteEl = (
+    <CommandPalette
+      open={paletteOpen}
+      onClose={() => setPaletteOpen(false)}
+      onNavigate={navigateToPage}
+      onScan={handleQuickScan}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+    />
+  );
   // Top Redirection Progress Beam
   const redirectionBeam = navProgress > 0 && (
     <div 
@@ -289,7 +319,7 @@ export default function App() {
       aria-hidden="true"
     >
       <div 
-        className="h-full bg-[#2563EB] shadow-[0_0_12px_rgba(37,99,235,0.85)] transition-all duration-150 ease-out"
+        className="h-full bg-ctp-accent-solid transition-[width] duration-200 ease-out"
         style={{ width: `${navProgress}%` }}
       />
     </div>
@@ -298,7 +328,7 @@ export default function App() {
   // Dedicated full-width Minimalist Light Theme Landing Page
   if (activePage === 'home') {
     return (
-      <div className="min-h-screen bg-[#FFFFFF] text-[#111827] font-sans selection:bg-[#2563EB] selection:text-white antialiased relative">
+      <div className="min-h-screen bg-ctp-bg text-ctp-text font-sans selection:bg-ctp-accent selection:text-ctp-bg antialiased relative">
         {redirectionBeam}
         <ScrollController activePage={activePage} theme={theme} />
         <div className={`page-view-wrapper ${isTransitioning ? 'page-view-exit' : 'page-view-enter'}`}>
@@ -315,18 +345,19 @@ export default function App() {
           onClose={() => setIsAboutModalOpen(false)}
           setActivePage={navigateToPage}
         />
+        {paletteEl}
       </div>
     );
   }
 
   // Dedicated full-screen Apple / Linear / Stripe "About the Project" Experience
-  if (activePage === 'about') {
+  if (activePage === 'about' || activePage === 'services') {
     return (
       <div className="ctp-dark ctp-console min-h-screen font-sans antialiased relative">
         {redirectionBeam}
         <ScrollController activePage={activePage} theme={theme} />
         <LandingNavbar
-          activePage="about"
+          activePage={activePage}
           setActivePage={navigateToPage}
           theme={theme}
           toggleTheme={toggleTheme}
@@ -334,10 +365,15 @@ export default function App() {
         />
         <div className={`page-view-wrapper ${isTransitioning ? 'page-view-exit' : 'page-view-enter'}`}>
           <Suspense fallback={<PageFallback />}>
-            <About setActivePage={navigateToPage} theme={theme} toggleTheme={toggleTheme} />
+            {activePage === 'services' ? (
+              <Services setActivePage={navigateToPage} />
+            ) : (
+              <About setActivePage={navigateToPage} theme={theme} toggleTheme={toggleTheme} />
+            )}
           </Suspense>
         </div>
         <LandingFooter setActivePage={navigateToPage} tone="dark" />
+        {paletteEl}
       </div>
     );
   }
@@ -382,18 +418,18 @@ export default function App() {
 
         {/* Global Quick Scan Status Indicator Banner */}
         {isScanning && (
-          <div className="bg-[#EFF6FF] border-b border-[#BFDBFE] px-4 py-2.5 text-center text-xs text-[#2563EB] font-mono flex items-center justify-center gap-2 app-scanning-banner">
-            <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
-            <span className="font-medium">Analyzing target link with 34-feature extraction pipeline & machine learning models...</span>
+          <div className="ctp-banner border-b border-ctp-border px-4 py-2.5 text-center text-xs text-ctp-text-2 font-mono flex items-center justify-center gap-2 app-scanning-banner">
+            <span className="ctp-scan-dot" aria-hidden="true" />
+            <span className="font-medium">Analyzing link with the 34-feature pipeline and ML models</span>
           </div>
         )}
 
         {scanError && (
-          <div className="bg-[#FEF2F2] border-b border-[#FECACA] px-4 py-2.5 text-center text-xs text-[#DC2626] font-mono flex items-center justify-center gap-2">
-            <span className="font-medium">Scan Error: {scanError}</span>
+          <div className="ctp-banner ctp-banner-danger border-b px-4 py-2.5 text-center text-xs font-mono flex items-center justify-center gap-2">
+            <span className="font-medium">Scan error: {scanError}</span>
             <button 
               onClick={() => setScanError('')} 
-              className="ml-2 text-[#DC2626] hover:text-[#991B1B] underline cursor-pointer font-semibold"
+              className="ml-2 underline underline-offset-2 cursor-pointer font-medium"
             >
               Dismiss
             </button>
@@ -418,6 +454,8 @@ export default function App() {
         onClose={() => setIsAboutModalOpen(false)}
         setActivePage={navigateToPage}
       />
+
+      {paletteEl}
     </div>
   );
 }

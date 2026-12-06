@@ -72,7 +72,7 @@ export default function FeatureInspector({ features = {}, details = {} }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <Database className="w-5 h-5 text-[#2563EB]" />
+            <Database className="w-5 h-5 text-ctp-accent-text" />
             <h3 className="font-bold text-[#111827] text-base">
               Feature Extraction Inspector
             </h3>
@@ -90,7 +90,7 @@ export default function FeatureInspector({ features = {}, details = {} }) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search feature..."
-            className="w-full pl-9 pr-3 py-1.5 bg-[#F5F9FF] border border-[#E2E8F0] rounded-xl text-xs text-[#111827] placeholder-[#94A3B8] font-mono focus:outline-none focus:border-[#2563EB]"
+            className="w-full pl-9 pr-3 py-1.5 bg-[#F5F9FF] border border-[#E2E8F0] rounded-xl text-xs text-[#111827] placeholder-[#94A3B8] font-mono focus:outline-none focus:border-ctp-accent"
           />
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function FeatureInspector({ features = {}, details = {} }) {
             onClick={() => setFilter(cat.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
               filter === cat.id
-                ? 'bg-[#DBEAFE] text-[#2563EB] font-bold shadow-2xs'
+                ? 'bg-[#DBEAFE] text-ctp-accent-text font-bold shadow-2xs'
                 : 'bg-[#F5F9FF] text-[#64748B] hover:text-[#111827] hover:bg-[#E2E8F0]'
             }`}
           >
@@ -147,7 +147,7 @@ export default function FeatureInspector({ features = {}, details = {} }) {
                           ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
                           : val === false || val === 0
                           ? 'bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]'
-                          : 'bg-[#EFF6FF] text-[#2563EB] border border-[#DBEAFE]'
+                          : 'bg-[#EFF6FF] text-ctp-accent-text border border-[#DBEAFE]'
                       }`}>
                         {typeof val === 'number' ? (Number.isInteger(val) ? val : val.toFixed(4)) : String(val)}
                       </span>

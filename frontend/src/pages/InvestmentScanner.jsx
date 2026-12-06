@@ -57,7 +57,7 @@ export default function InvestmentScanner({ setActivePage }) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 select-none">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB] text-xs font-semibold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text text-xs font-semibold uppercase tracking-wider">
           <TrendingUp className="w-3.5 h-3.5" />
           <span>Module 4: Investment & Financial Scam Detector</span>
         </div>
@@ -74,7 +74,7 @@ export default function InvestmentScanner({ setActivePage }) {
           {/* Preset Buttons */}
           <div className="space-y-2">
             <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Sparkles className="w-3.5 h-3.5 text-ctp-accent-text" />
               <span>Test Financial Scenarios:</span>
             </span>
             <div className="flex flex-wrap gap-2">
@@ -82,7 +82,7 @@ export default function InvestmentScanner({ setActivePage }) {
                 <button
                   key={idx}
                   onClick={() => setInputText(s.text)}
-                  className="px-3.5 py-1.5 rounded-full bg-[#F5F9FF] hover:bg-[#DBEAFE] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[#2563EB] hover:text-[#1E40AF] text-xs font-medium transition cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full bg-[#F5F9FF] hover:bg-[#DBEAFE] border border-[#E2E8F0] hover:border-[#BFDBFE] text-ctp-accent-text hover:text-ctp-text-2 text-xs font-medium transition cursor-pointer"
                 >
                   {s.label}
                 </button>
@@ -101,7 +101,7 @@ export default function InvestmentScanner({ setActivePage }) {
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="e.g. Guaranteed 200% return in 48 hours. Zero risk crypto trading bot..."
                 rows={5}
-                className="w-full p-4 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 text-[#111827] text-xs sm:text-sm font-mono placeholder:text-[#94A3B8] outline-none transition resize-none"
+                className="w-full p-4 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] focus:border-ctp-accent focus:ring-2 focus:ring-ctp-accent/20 text-[#111827] text-xs sm:text-sm font-mono placeholder:text-[#94A3B8] outline-none transition resize-none"
               />
             </div>
 
@@ -116,7 +116,7 @@ export default function InvestmentScanner({ setActivePage }) {
               <button
                 type="submit"
                 disabled={loading || !inputText.trim()}
-                className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1E40AF] hover:from-[#1E40AF] hover:to-[#1D4ED8] text-white font-semibold text-xs sm:text-sm transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow cursor-pointer"
+                className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-gradient-to-r from-ctp-accent-solid to-ctp-accent-solid hover:from-ctp-accent-hover hover:to-ctp-accent-hover text-white font-semibold text-xs sm:text-sm transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow cursor-pointer"
               >
                 {loading ? (
                   <>

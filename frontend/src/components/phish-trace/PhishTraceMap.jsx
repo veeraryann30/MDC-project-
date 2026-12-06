@@ -38,14 +38,14 @@ export default function PhishTraceMap({ location, ip, isp, org, asn }) {
       // OpenStreetMap base map (no API key); dark mode is a CSS filter on .ctp-map-tiles
       addBaseMap(L, map);
 
-      // Custom Glowing Radar Marker (Primary Blue #2563EB)
+      // Custom Glowing Radar Marker (Primary Blue #52525b)
       const pulseIcon = L.divIcon({
         className: 'phish-trace-marker',
         html: `
           <div style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
-            <span style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: rgba(37, 99, 235, 0.25); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
-            <span style="position: absolute; width: 20px; height: 20px; border-radius: 50%; background: rgba(37, 99, 235, 0.4);"></span>
-            <span style="width: 12px; height: 12px; border-radius: 50%; background: #2563EB; border: 2.5px solid #FFFFFF; box-shadow: 0 0 10px rgba(37, 99, 235, 0.6);"></span>
+            <span style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: rgba(82, 82, 91, 0.25); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+            <span style="position: absolute; width: 20px; height: 20px; border-radius: 50%; background: rgba(82, 82, 91, 0.4);"></span>
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: #52525b; border: 2.5px solid #FFFFFF; box-shadow: 0 0 10px rgba(82, 82, 91, 0.6);"></span>
           </div>
         `,
         iconSize: [36, 36],
@@ -55,13 +55,13 @@ export default function PhishTraceMap({ location, ip, isp, org, asn }) {
 
       const popupContent = `
         <div style="font-family: inherit; font-size: 11px; padding: 4px; line-height: 1.4; color: inherit;">
-          <div style="font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; margin-bottom: 2px;">
+          <div style="font-weight: 700; color: #52525b; text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; margin-bottom: 2px;">
             HOSTING SERVER NODE
           </div>
           <div style="font-size: 13px; font-weight: 600; color: inherit;">
             ${location?.city || 'City Unavailable'}, ${location?.country || 'Country'}
           </div>
-          <div style="font-family: monospace; font-size: 11px; color: #1E40AF; margin-top: 3px;">
+          <div style="font-family: monospace; font-size: 11px; color: #71717a; margin-top: 3px;">
             IP: ${ip || 'Resolved Node'}
           </div>
           <div style="font-size: 10px; color: #64748B; margin-top: 2px;">
@@ -118,7 +118,7 @@ export default function PhishTraceMap({ location, ip, isp, org, asn }) {
       {/* Map Header */}
       <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F5F9FF]">
         <div className="flex items-center gap-2">
-          <Globe className="w-4 h-4 text-[#2563EB]" />
+          <Globe className="w-4 h-4 text-ctp-accent-text" />
           <span className="text-xs font-semibold text-[#111827]">
             Global Server Geolocation
           </span>
@@ -138,7 +138,7 @@ export default function PhishTraceMap({ location, ip, isp, org, asn }) {
         {/* Legend Overlay */}
         <div className="absolute bottom-3 left-3 pointer-events-none bg-white/95 border border-[#E2E8F0] px-3 py-2 rounded-[8px] text-[10px] font-mono space-y-1 backdrop-blur-sm shadow-md z-20">
           <div className="flex items-center gap-2 text-[#111827]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-ctp-accent-solid animate-pulse" />
             <span className="font-medium">Hosting Datacenter Node</span>
           </div>
           <div className="text-[#64748B] text-[9px]">

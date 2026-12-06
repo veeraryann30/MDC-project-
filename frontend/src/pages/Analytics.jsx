@@ -78,8 +78,8 @@ export default function Analytics() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB] text-xs font-semibold uppercase tracking-wider mb-2">
-            <BarChart3 className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text text-xs font-semibold uppercase tracking-wider mb-2">
+            <BarChart3 className="w-3.5 h-3.5 text-ctp-accent-text" />
             <span>SOC Telemetry & Threat Trends</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
@@ -92,9 +92,9 @@ export default function Analytics() {
 
         <button
           onClick={loadData}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F5F9FF] border border-[#E2E8F0] hover:border-[#2563EB] text-[#64748B] hover:text-[#2563EB] text-xs font-mono font-medium shadow-sm transition-all cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F5F9FF] border border-[#E2E8F0] hover:border-ctp-accent text-[#64748B] hover:text-ctp-text text-xs font-mono font-medium shadow-sm transition-all cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#2563EB]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-ctp-accent-text' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
@@ -146,7 +146,7 @@ export default function Analytics() {
         <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-[#111827] font-mono uppercase tracking-wider flex items-center gap-2">
-              <PieIcon className="w-4 h-4 text-[#2563EB]" />
+              <PieIcon className="w-4 h-4 text-ctp-accent-text" />
               <span>Safe vs Suspicious vs Phishing</span>
             </h3>
           </div>
@@ -194,7 +194,7 @@ export default function Analytics() {
         <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-[#111827] font-mono uppercase tracking-wider flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#2563EB]" />
+              <TrendingUp className="w-4 h-4 text-ctp-accent-text" />
               <span>Scan Risk Trends</span>
             </h3>
           </div>
@@ -204,8 +204,8 @@ export default function Analytics() {
               <AreaChart data={activityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="analyticsGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#a855f7" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="var(--ctp-text)" stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor="var(--ctp-text)" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#26262b" />
@@ -214,7 +214,7 @@ export default function Analytics() {
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#17171a', borderColor: '#26262b', borderRadius: '12px', color: '#f4f4f5', fontSize: '11px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                 />
-                <Area type="monotone" dataKey="score" stroke="#a855f7" fillOpacity={1} fill="url(#analyticsGradient)" strokeWidth={2} />
+                <Area type="monotone" dataKey="score" stroke="var(--ctp-text)" fillOpacity={1} fill="url(#analyticsGradient)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -224,7 +224,7 @@ export default function Analytics() {
       {/* Top Threat Indicators Frequency Bar */}
       <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
         <h3 className="text-xs font-semibold text-[#111827] font-mono uppercase tracking-wider flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#2563EB]" />
+          <Activity className="w-4 h-4 text-ctp-accent-text" />
           <span>Most Frequently Triggered Threat Signatures</span>
         </h3>
 
@@ -236,9 +236,9 @@ export default function Analytics() {
               <YAxis stroke="#a1a1aa" tick={{ fontSize: 11, fill: '#a1a1aa' }} />
               <Tooltip 
                 contentStyle={{ backgroundColor: '#17171a', borderColor: '#26262b', borderRadius: '12px', color: '#f4f4f5', fontSize: '11px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                itemStyle={{ color: '#a855f7' }}
+                itemStyle={{ color: 'var(--ctp-text)' }}
               />
-              <Bar dataKey="count" fill="#a855f7" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="count" fill="var(--ctp-text)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { 
   LayoutGrid, Search, Clock, 
   Settings, ChevronLeft, ChevronRight, Globe,
@@ -43,80 +44,86 @@ export default function Sidebar({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#FFFFFF] border-r border-[#E2E8F0] shadow-sm transition-all duration-200 ease-in-out select-none
+        aria-label="Primary"
+        className={`ctp-side fixed top-0 bottom-0 left-0 z-50 flex flex-col transition-[width,transform] duration-200 ease-in-out select-none
           ${isCollapsed ? 'w-16' : 'w-60'}
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        {/* Brand Header */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-[#E2E8F0]">
-          <div 
-            onClick={() => handleNavClick('home')}
-            className="cursor-pointer flex items-center overflow-hidden"
-            title="Return to Homepage"
-          >
-            {isCollapsed ? (
-              <Logo size="sm" withWordmark={false} />
-            ) : (
-              <Logo size="sm" withWordmark={true} />
-            )}
-          </div>
-
-          {/* Desktop Collapse Toggle */}
+        {/* Brand */}
+        <div className={`ctp-side-head ${isCollapsed ? 'is-collapsed' : ''}`}>
           <button
+            type="button"
+            onClick={() => handleNavClick('home')}
+            className="ctp-side-brand"
+            title="Return to Homepage"
+            aria-label="Catch the Phish, return to homepage"
+          >
+            <span className="ctp-side-mark" aria-hidden="true">
+              <Logo size="sm" withWordmark={false} />
+            </span>
+            {!isCollapsed && (
+              <span className="ctp-side-name">
+                <span className="ctp-side-title">Catch the Phish</span>
+                <span className="ctp-side-sub">Link intelligence</span>
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden lg:flex p-1.5 rounded-full text-[#64748B] hover:text-[#111827] hover:bg-[#F5F9FF] border border-transparent hover:border-[#E2E8F0] transition-colors"
+            className="ctp-side-collapse hidden lg:flex"
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
           </button>
         </div>
 
         {/* Primary Navigation */}
-        <div className="flex-1 py-3 px-2 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+        <nav className="ctp-side-nav" aria-label="Console">
+          {!isCollapsed && <p className="ctp-side-label">Workspace</p>}
+          {navItems.map((item, i) => {
             const Icon = item.icon;
             const isActive = activePage === item.id;
             return (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 cursor-pointer sidebar-nav-item ${
-                  isActive
-                    ? 'bg-[#DBEAFE]/80 text-[#2563EB] font-semibold shadow-xs sidebar-nav-item-active'
-                    : 'text-[#64748B] hover:text-[#2563EB] hover:bg-[#F5F9FF]'
-                }`}
-                title={isCollapsed ? item.label : undefined}
-              >
-                <Icon className={`w-4 h-4 shrink-0 stroke-[1.8] ${isActive ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                {!isCollapsed && (
-                  <span className="truncate">{item.label}</span>
-                )}
-              </button>
+              <React.Fragment key={item.id}>
+                {item.id === 'history' && !isCollapsed && <p className="ctp-side-label ctp-side-label-2">Records</p>}
+                {item.id === 'history' && isCollapsed && <hr className="ctp-side-rule" />}
+                <button
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`ctp-side-item ${isActive ? 'is-active' : ''} ${isCollapsed ? 'is-collapsed' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  title={isCollapsed ? item.label : undefined}
+                  style={{ '--i': i }}
+                >
+                  {isActive && <motion.span layoutId="side-active" className="ctp-side-active" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                  <Icon className="ctp-side-icon" strokeWidth={1.6} />
+                  {!isCollapsed && <span className="truncate">{item.label}</span>}
+                </button>
+              </React.Fragment>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Bottom Actions: Theme Toggle & Landing Page */}
-        <div className="p-3 border-t border-[#E2E8F0] space-y-1.5">
+        {/* Footer: theme + landing */}
+        <div className="ctp-side-foot">
           {toggleTheme && (
-            <div className="flex items-center gap-2.5 px-1.5 py-1">
+            <div className="ctp-side-theme">
               <ThemeToggle theme={theme} toggleTheme={toggleTheme} size={32} />
-              {!isCollapsed && (
-                <span className="text-xs font-mono text-ctp-text-2">
-                  {theme === 'dark' ? 'Dark theme' : 'Light theme'}
-                </span>
-              )}
+              {!isCollapsed && <span>{theme === 'dark' ? 'Dark theme' : 'Light theme'}</span>}
             </div>
           )}
-
           <button
+            type="button"
             onClick={() => handleNavClick('home')}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-mono text-[#64748B] hover:text-[#2563EB] hover:bg-[#F5F9FF] transition-colors cursor-pointer"
+            className="ctp-side-item ctp-side-item-quiet"
             title="Return to Landing Page"
           >
-            <Globe className="w-4 h-4 shrink-0 text-[#64748B]" />
-            {!isCollapsed && <span className="truncate">Landing Page</span>}
+            <Globe className="ctp-side-icon" strokeWidth={1.6} />
+            {!isCollapsed && <span className="truncate">Landing page</span>}
           </button>
         </div>
       </aside>

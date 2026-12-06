@@ -40,7 +40,7 @@ export default function QrResult({ scanResult: r }) {
         <p className="text-sm leading-relaxed text-[#475569]">{r.danger_explanation}</p>
         {r.recommended_actions?.length > 0 && (
           <ul className="space-y-1.5 text-[13px] text-[#475569]">
-            {r.recommended_actions.map((a) => <li key={a} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />{a}</li>)}
+            {r.recommended_actions.map((a) => <li key={a} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-ctp-accent-solid" />{a}</li>)}
           </ul>
         )}
       </div>

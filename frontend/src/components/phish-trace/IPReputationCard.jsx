@@ -112,7 +112,7 @@ export default function IPReputationCard({ threatIntel, network, ip }) {
         {/* Metric 3: Network ASN & ISP */}
         <div className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] space-y-1">
           <span className="text-[10px] text-[#64748B] uppercase font-semibold">Network ASN</span>
-          <div className="text-sm font-bold text-[#2563EB] truncate">
+          <div className="text-sm font-bold text-ctp-accent-text truncate">
             {network?.asn || 'Unavailable'}
           </div>
           <span className="text-[10px] text-[#64748B] block truncate">
@@ -123,7 +123,7 @@ export default function IPReputationCard({ threatIntel, network, ip }) {
         {/* Metric 4: Hosting Organization */}
         <div className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] space-y-1">
           <span className="text-[10px] text-[#64748B] uppercase font-semibold">Hosting Provider</span>
-          <div className="text-sm font-bold text-[#1E40AF] truncate">
+          <div className="text-sm font-bold text-ctp-text-2 truncate">
             {network?.cdn_provider || network?.org || 'Unknown Provider'}
           </div>
           <span className="text-[10px] text-[#64748B] block truncate">
@@ -196,7 +196,7 @@ export default function IPReputationCard({ threatIntel, network, ip }) {
 
       {/* SOC Policy Notice */}
       <div className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] flex items-start gap-2.5 text-xs text-[#64748B] leading-relaxed">
-        <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+        <Info className="w-4 h-4 text-ctp-accent-text shrink-0 mt-0.5" />
         <div>
           <strong className="text-[#111827]">SOC Evaluation Rule: </strong>
           An IP address is never classified as malicious solely because it belongs to a VPN, proxy, or cloud hosting provider. Malicious classification requires verified evidence of abuse reports or security engine detections.

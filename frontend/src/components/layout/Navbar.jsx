@@ -48,11 +48,11 @@ export default function Navbar({ activePage, setActivePage }) {
                   onClick={() => setActivePage(item.id)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                     isActive
-                      ? 'bg-[#DBEAFE]/70 text-[#2563EB] font-semibold'
-                      : 'text-[#64748B] hover:text-[#2563EB] hover:bg-[#F5F9FF]'
+                      ? 'bg-[#DBEAFE]/70 text-ctp-accent-text font-semibold'
+                      : 'text-[#64748B] hover:text-ctp-text hover:bg-[#F5F9FF]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-ctp-accent-text' : 'text-[#64748B]'}`} />
                   {item.label}
                 </button>
               );
@@ -72,7 +72,7 @@ export default function Navbar({ activePage, setActivePage }) {
 
             <button
               onClick={() => setActivePage('scanner')}
-              className="px-4 py-1.5 rounded-full bg-[#2563EB] hover:bg-[#1E40AF] text-white text-xs font-semibold tracking-wide shadow-sm hover:shadow transition-all"
+              className="px-4 py-1.5 rounded-full bg-ctp-accent-solid hover:bg-ctp-accent-hover text-white text-xs font-semibold tracking-wide shadow-sm hover:shadow transition-all"
             >
               Scan URL
             </button>
@@ -89,7 +89,7 @@ export default function Navbar({ activePage, setActivePage }) {
                 key={item.id}
                 onClick={() => setActivePage(item.id)}
                 className={`flex flex-col items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium ${
-                  isActive ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'
+                  isActive ? 'text-ctp-accent-text font-semibold' : 'text-[#64748B]'
                 }`}
               >
                 <Icon className="w-4 h-4" />

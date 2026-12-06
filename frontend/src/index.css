@@ -13,8 +13,8 @@
     --text-primary: #111827;
     --text-secondary: #64748B;
     --text-muted: #94A3B8;
-    --primary-blue: #2563EB;
-    --deep-blue: #1E40AF;
+    --primary-blue: #111111;
+    --deep-blue: var(--ctp-accent-hover);
     --light-blue: #DBEAFE;
     --status-safe: #16A34A;
     --status-warning: #F59E0B;
@@ -24,7 +24,7 @@
   }
 
   body {
-    @apply bg-[#FFFFFF] text-[#111827] antialiased selection:bg-[#2563EB] selection:text-white font-sans;
+    @apply bg-[#FFFFFF] text-[#111827] antialiased selection:bg-ctp-accent selection:text-ctp-bg font-sans;
     min-height: 100vh;
     background-color: #FFFFFF;
     color: #111827;
@@ -40,53 +40,54 @@
 @layer base {
   :root,
   html.dark {
-    --ctp-bg: #050505;
-    --ctp-bg-2: #0a0a0a;
-    --ctp-surface: #111111;
+    --ctp-bg: #0a0a0a;
+    --ctp-bg-2: #0f0f0f;
+    --ctp-surface: #121212;
     --ctp-surface-2: #181818;
-    --ctp-border: #292929;
-    --ctp-border-strong: #3d3d3d;
-    --ctp-text: #ffffff;
-    --ctp-text-2: #a1a1aa;
-    --ctp-text-muted: #8a8a93;
-    --ctp-accent: #a855f7;        /* borders, icons, glows, accent text on dark */
-    --ctp-accent-text: #c084fc;
-    --ctp-accent-solid: #9333ea;  /* filled buttons (white ink: AA) */
-    --ctp-accent-ink: #ffffff;
-    --ctp-accent-glow: rgba(168, 85, 247, 0.38);
-    --ctp-safe: #22c55e;
-    --ctp-warn: #f59e0b;
-    --ctp-danger: #ef4444;
-    --ctp-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
-    --ctp-shadow-sm: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
-    --ctp-grid-line: rgba(255, 255, 255, 0.05);
+    --ctp-border: #242424;
+    --ctp-border-strong: #383838;
+    --ctp-text: #f5f5f4;
+    --ctp-text-2: #a3a3a3;
+    --ctp-text-muted: #8a8a8a;
+    --ctp-accent: #f5f5f4;
+    --ctp-accent-text: #f5f5f4;
+    --ctp-accent-solid: #f5f5f4;
+    --ctp-accent-hover: #d6d6d4;
+    --ctp-accent-ink: #0a0a0a;
+    --ctp-accent-glow: rgba(255, 255, 255, 0.04);
+    --ctp-safe: #2fe08a;
+    --ctp-warn: #ffb92e;
+    --ctp-danger: #ff4d45;
+    --ctp-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
+    --ctp-shadow-sm: 0 8px 24px -14px rgba(0, 0, 0, 0.7);
+    --ctp-grid-line: rgba(255, 255, 255, 0.04);
     color-scheme: dark;
   }
 
   html.light {
     --ctp-bg: #ffffff;
-    --ctp-bg-2: #f7f7f7;
+    --ctp-bg-2: #f7f7f6;
     --ctp-surface: #ffffff;
-    --ctp-surface-2: #f7f7f7;
-    --ctp-border: #eaeaea;
-    --ctp-border-strong: #d4d4d4;
-    --ctp-text: #111111;
-    --ctp-text-2: #666666;
-    --ctp-text-muted: #757575;
-    --ctp-accent: #7e22ce;
-    --ctp-accent-text: #7e22ce;
-    --ctp-accent-solid: #7e22ce;
+    --ctp-surface-2: #f6f6f5;
+    --ctp-border: #e6e6e4;
+    --ctp-border-strong: #cfcfcc;
+    --ctp-text: #0b0b0b;
+    --ctp-text-2: #595959;
+    --ctp-text-muted: #6f6f6f;
+    --ctp-accent: #0b0b0b;
+    --ctp-accent-text: #0b0b0b;
+    --ctp-accent-solid: #0b0b0b;
+    --ctp-accent-hover: #333333;
     --ctp-accent-ink: #ffffff;
-    --ctp-accent-glow: rgba(126, 34, 206, 0.22);
-    --ctp-safe: #166534;
-    --ctp-warn: #a3470a;
-    --ctp-danger: #c81e1e;
-    --ctp-shadow: 0 24px 60px -28px rgba(17, 17, 17, 0.22);
-    --ctp-shadow-sm: 0 8px 24px -14px rgba(17, 17, 17, 0.2);
-    --ctp-grid-line: rgba(17, 17, 17, 0.05);
+    --ctp-accent-glow: rgba(0, 0, 0, 0.04);
+    --ctp-safe: #0fa85a;
+    --ctp-warn: #d98a00;
+    --ctp-danger: #e11d2e;
+    --ctp-shadow: 0 24px 60px -32px rgba(11, 11, 11, 0.22);
+    --ctp-shadow-sm: 0 6px 18px -12px rgba(11, 11, 11, 0.2);
+    --ctp-grid-line: rgba(11, 11, 11, 0.045);
     color-scheme: light;
   }
-
   :root {
     /* Motion */
     --ctp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -546,7 +547,7 @@ html.lenis, html.lenis body { height: auto; }
 
 .shadow-card:hover {
   border-color: #BFDBFE;
-  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
 }
 
 .shadow-elevated {
@@ -563,9 +564,9 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .shadow-input:focus {
-  border-color: #2563EB;
+  border-color: var(--ctp-accent);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15);
 }
 
 .shadow-button {
@@ -589,7 +590,7 @@ html.lenis, html.lenis body { height: auto; }
 
 .cyber-card:hover {
   border-color: #BFDBFE;
-  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
 }
 
 .cyber-card-elevated {
@@ -605,7 +606,7 @@ html.lenis, html.lenis body { height: auto; }
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid #E2E8F0;
   border-radius: var(--ctp-radius-lg);
-  box-shadow: 0 4px 20px -2px rgba(37, 99, 235, 0.05);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
 }
 
 /* ==========================================================================
@@ -733,7 +734,7 @@ html.light .apple-click-ripple {
    When <html class="light"> is active:
    - Preserves exact same layout and functionality
    - Background transforms to clean Slate-50 / pure White
-   - Accent shifts from Cyber Orange to Royal / Electric Cyber Blue (#2563EB)
+   - Accent shifts from Cyber Orange to Royal / Electric Cyber Blue (var(--ctp-accent))
    - Text converts to crisp Slate-900 / Slate-700
    - Cards become clean white with subtle blue-slate borders and shadows
    ========================================================================== */
@@ -793,7 +794,7 @@ html.light body {
 
 /* Selection */
 html.light ::selection {
-  background-color: #2563EB !important;
+  background-color: var(--ctp-accent) !important;
   color: #FFFFFF !important;
 }
 
@@ -815,8 +816,8 @@ html.light ::-webkit-scrollbar-thumb:hover {
    LIGHT MODE DESIGN SYSTEM — APPLE / LINEAR / STRIPE SPECIFICATION
    Primary Background: #FFFFFF
    Secondary Background: #F5F9FF
-   Primary Blue: #2563EB
-   Deep Blue: #1E40AF
+   Primary Blue: var(--ctp-accent)
+   Deep Blue: var(--ctp-accent-hover)
    Light Blue: #DBEAFE
    Primary text: #111827
    Secondary text: #64748B
@@ -997,8 +998,8 @@ html.light input:focus,
 html.light select:focus,
 html.light textarea:focus,
 html.light .scanner-input-field:focus {
-  border-color: #2563EB !important;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+  border-color: var(--ctp-accent) !important;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15) !important;
   outline: none !important;
 }
 
@@ -1007,7 +1008,7 @@ html.light .scanner-input-field:focus {
    - White background, thin #E5E7EB border
    - Consistent minimalist icons
    - Active navigation item with subtle light-blue background (#EFF6FF)
-   - Blue accent (#2563EB) for active text & active icon
+   - Blue accent (var(--ctp-accent)) for active text & active icon
    - Clean hover states
    ========================================================================== */
 html.light aside {
@@ -1032,7 +1033,7 @@ html.light aside button:hover svg {
 html.light aside button.bg-white,
 html.light aside .sidebar-nav-item-active {
   background-color: #EFF6FF !important;
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
   font-weight: 600 !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -1040,7 +1041,7 @@ html.light aside .sidebar-nav-item-active {
 
 html.light aside button.bg-white svg,
 html.light aside .sidebar-nav-item-active svg {
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 /* ==========================================================================
@@ -1064,12 +1065,12 @@ html.light header input {
 }
 
 html.light header form button {
-  background-color: #2563EB !important;
+  background-color: var(--ctp-accent) !important;
   color: #FFFFFF !important;
 }
 
 html.light header form button:hover {
-  background-color: #1D4ED8 !important;
+  background-color: var(--ctp-accent-hover) !important;
 }
 
 html.light .topnav-about-btn {
@@ -1085,7 +1086,7 @@ html.light .topnav-about-btn:hover {
 html.light .topnav-about-btn.bg-white {
   background-color: #EFF6FF !important;
   border-color: #BFDBFE !important;
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 html.light .topnav-engine-status {
@@ -1108,7 +1109,7 @@ html.light .topnav-theme-btn:hover {
    URL SCANNER REDESIGN (Vercel / Stripe Specification)
    - Clean white scanner container with subtle border
    - Large URL input field
-   - Blue Scan URL button (#2563EB)
+   - Blue Scan URL button (var(--ctp-accent))
    - Compact test vectors underneath
    ========================================================================== */
 html.light .scanner-tabs-toggle {
@@ -1155,14 +1156,14 @@ html.light .scanner-tabs-toggle button.bg-white {
 html.light .scanner-submit-btn,
 html.light button.btn-scan-primary,
 html.light button.bg-white.scanner-submit-btn {
-  background-color: #2563EB !important;
+  background-color: var(--ctp-accent) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
 }
 
 html.light .scanner-submit-btn:hover,
 html.light button.btn-scan-primary:hover {
-  background-color: #1D4ED8 !important;
+  background-color: var(--ctp-accent-hover) !important;
   color: #FFFFFF !important;
 }
 
@@ -1177,7 +1178,7 @@ html.light .scanner-header-label {
 }
 
 html.light .scanner-header-icon {
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 html.light .test-vector-badge {
@@ -1192,8 +1193,8 @@ html.light .test-vector-badge:hover {
 }
 
 /* Preserve crisp white text on blue/colored buttons */
-html.light button.bg-\[\#2563EB\],
-html.light button.bg-\[\#2563EB\] *,
+html.light button.bg-ctp-accent-solid,
+html.light button.bg-ctp-accent-solid *,
 html.light button.bg-blue-600,
 html.light button.bg-blue-600 *,
 html.light .btn-primary-blue,
@@ -1203,12 +1204,12 @@ html.light .btn-primary-blue * {
 
 /* Hero CTA Buttons */
 html.light .hero-cta-primary {
-  background-color: #2563EB !important;
+  background-color: var(--ctp-accent) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
 }
 html.light .hero-cta-primary:hover {
-  background-color: #1D4ED8 !important;
+  background-color: var(--ctp-accent-hover) !important;
 }
 html.light .hero-cta-primary * {
   color: #FFFFFF !important;
@@ -1232,7 +1233,7 @@ html.light .hero-cta-secondary * {
 html.light .app-scanning-banner {
   background-color: #EFF6FF !important;
   border-bottom-color: #BFDBFE !important;
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 /* Landing Navbar in Light Mode */
@@ -1252,7 +1253,7 @@ html.light header.landing-nav .brand-icon-box {
   border-color: #BFDBFE !important;
 }
 html.light header.landing-nav .brand-icon-box svg {
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 html.light header.landing-nav nav button {
   color: #64748B !important;
@@ -1263,7 +1264,7 @@ html.light header.landing-nav nav button:hover {
 }
 html.light header.landing-nav nav button.bg-\[\#1c1c1e\] {
   background-color: #EFF6FF !important;
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
   border-color: #BFDBFE !important;
 }
 html.light header.landing-nav .landing-theme-btn,
@@ -1283,7 +1284,7 @@ html.light header.landing-nav .landing-github-btn svg {
 }
 
 html.light .app-scanning-banner span.animate-ping {
-  background-color: #2563EB !important;
+  background-color: var(--ctp-accent) !important;
 }
 
 /* ==========================================================================
@@ -1302,17 +1303,17 @@ html.light .dashboard-service-card {
 
 html.light .dashboard-service-card:hover {
   border-color: #CBD5E1 !important;
-  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.08) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
 }
 
 html.light .dashboard-icon-box {
   background-color: #EFF6FF !important;
   border-color: #BFDBFE !important;
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 html.light .dashboard-icon-box svg {
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 html.light .dashboard-arrow-btn {
@@ -1322,8 +1323,8 @@ html.light .dashboard-arrow-btn {
 }
 
 html.light .dashboard-service-card:hover .dashboard-arrow-btn {
-  background-color: #2563EB !important;
-  border-color: #2563EB !important;
+  background-color: var(--ctp-accent) !important;
+  border-color: var(--ctp-accent) !important;
   color: #FFFFFF !important;
 }
 
@@ -1421,13 +1422,13 @@ html.light .logo-svg path[stroke="#4A4A4A"] {
   fill: #DBEAFE !important;
 }
 html.light .logo-svg path[stroke="#F5F5F5"] {
-  stroke: #2563EB !important;
+  stroke: var(--ctp-accent) !important;
 }
 html.light .logo-svg circle[fill="#F5F5F5"] {
-  fill: #2563EB !important;
+  fill: var(--ctp-accent) !important;
 }
 html.light .logo-svg circle[fill="#FF6B35"] {
-  fill: #2563EB !important;
+  fill: var(--ctp-accent) !important;
 }
 
 /* Modals, Popovers & Dialogs */
@@ -1589,7 +1590,7 @@ html.light .recharts-text {
 
 /* Light mode card micro-interaction */
 html.light .card-apple:hover {
-  box-shadow: 0 16px 36px -12px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.12);
   border-color: #CBD5E1;
 }
 
@@ -1700,7 +1701,7 @@ html.light .leaflet-bar a {
 
 html.light .leaflet-bar a:hover {
   background-color: #EFF6FF !important;
-  color: #2563EB !important;
+  color: var(--ctp-accent) !important;
 }
 
 html.light .leaflet-bar {
@@ -1718,7 +1719,7 @@ html.light .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.85) !important;
   color: #475569 !important;
 }
-html.light .leaflet-control-attribution a { color: #2563EB !important; }
+html.light .leaflet-control-attribution a { color: var(--ctp-accent) !important; }
 
 /* ==========================================================================
    VIEW TRANSITIONS API: APPLE-STYLE CIRCULAR EXPANDING THEME REVEAL
@@ -1795,8 +1796,8 @@ html.theme-transitioning *::after {
 }
 
 html.light .flow-signal-runner {
-  background: linear-gradient(180deg, rgba(37, 99, 235, 0) 0%, #2563EB 50%, rgba(37, 99, 235, 0) 100%);
-  box-shadow: 0 0 10px #2563EB;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, var(--ctp-accent) 50%, rgba(0, 0, 0, 0) 100%);
+  box-shadow: 0 0 10px var(--ctp-accent);
 }
 
 @keyframes lineDashMove {

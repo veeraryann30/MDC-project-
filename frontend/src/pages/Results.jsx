@@ -34,7 +34,7 @@ export default function Results({ result, setActivePage }) {
         </p>
         <button
           onClick={() => setActivePage('scanner')}
-          className="px-6 py-2.5 bg-[#2563EB] hover:bg-[#1E40AF] text-white font-semibold rounded-full text-xs transition-all cursor-pointer shadow-sm hover:shadow"
+          className="px-6 py-2.5 bg-ctp-accent-solid hover:bg-ctp-accent-hover text-white font-semibold rounded-full text-xs transition-all cursor-pointer shadow-sm hover:shadow"
         >
           Open URL scanner
         </button>
@@ -71,7 +71,7 @@ The link was never opened by the scanner.`;
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <button
           onClick={() => setActivePage('scanner')}
-          className="flex items-center gap-2 text-xs font-mono text-[#64748B] hover:text-[#2563EB] transition-colors cursor-pointer"
+          className="flex items-center gap-2 text-xs font-mono text-[#64748B] hover:text-ctp-text transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2]" />
           <span>Scan another link</span>
@@ -80,14 +80,14 @@ The link was never opened by the scanner.`;
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
             onClick={handleCopySummary}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 text-[#111827] text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-ctp-accent/40 text-[#111827] text-xs font-medium transition-colors cursor-pointer shadow-2xs"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5 text-[#64748B]" />}
             <span>{copied ? 'Copied' : 'Copy report'}</span>
           </button>
           <button
             onClick={() => window.print()}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 text-[#64748B] hover:text-[#111827] text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-ctp-accent/40 text-[#64748B] hover:text-[#111827] text-xs font-medium transition-colors cursor-pointer shadow-2xs"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Print</span>

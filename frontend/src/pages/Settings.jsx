@@ -113,7 +113,7 @@ export default function Settings({ theme = 'light', setTheme, toggleTheme }) {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#E2E8F0]">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#DBEAFE] text-[#2563EB] text-xs font-mono font-semibold shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#DBEAFE] text-ctp-accent-text text-xs font-mono font-semibold shadow-2xs">
             <SettingsIcon className="w-3.5 h-3.5" />
             <span>OPERATIONAL CONFIGURATION CONSOLE</span>
           </div>
@@ -129,13 +129,13 @@ export default function Settings({ theme = 'light', setTheme, toggleTheme }) {
         <div className="flex items-center gap-3">
           <button
             onClick={handleResetDefaults}
-            className="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 text-[#64748B] hover:text-[#111827] text-xs font-mono transition-colors cursor-pointer shadow-2xs"
+            className="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-ctp-accent/40 text-[#64748B] hover:text-[#111827] text-xs font-mono transition-colors cursor-pointer shadow-2xs"
           >
             Reset Defaults
           </button>
           <button
             onClick={handleSave}
-            className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1E40AF] text-white text-xs font-semibold tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-sm hover:shadow"
+            className="px-5 py-2.5 rounded-xl bg-ctp-accent-solid hover:bg-ctp-accent-hover text-white text-xs font-semibold tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-sm hover:shadow"
           >
             {savedSuccess ? (
               <>
@@ -163,11 +163,11 @@ export default function Settings({ theme = 'light', setTheme, toggleTheme }) {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#DBEAFE]/80 text-[#2563EB] font-bold shadow-2xs'
+                  ? 'bg-[#DBEAFE]/80 text-ctp-accent-text font-bold shadow-2xs'
                   : 'text-[#64748B] hover:text-[#111827] hover:bg-[#F5F9FF]'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-ctp-accent-text' : 'text-[#64748B]'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -459,18 +459,18 @@ export default function Settings({ theme = 'light', setTheme, toggleTheme }) {
                 }}
                 className={`p-5 rounded-2xl border cursor-pointer transition-all duration-200 shadow-2xs ${
                   theme === 'light'
-                    ? 'bg-[#F5F9FF] border-[#2563EB] shadow-xs' 
-                    : 'bg-white border-[#E2E8F0] hover:border-[#2563EB]/40'
+                    ? 'bg-[#F5F9FF] border-ctp-accent shadow-xs' 
+                    : 'bg-white border-[#E2E8F0] hover:border-ctp-accent/40'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-bold text-[#111827]">Light Theme</span>
-                  <span className="w-4 h-4 rounded-full bg-[#A855F7] shadow-xs" />
+                  <span className="w-4 h-4 rounded-full bg-ctp-accent-solid shadow-xs" />
                 </div>
                 <p className="text-xs text-[#64748B] leading-relaxed">
                   Clean white canvas with neutral greys, deep purple accents and crisp borders.
                 </p>
-                <div className="mt-3 flex items-center gap-1.5 text-xs font-mono text-[#2563EB] font-bold">
+                <div className="mt-3 flex items-center gap-1.5 text-xs font-mono text-ctp-accent-text font-bold">
                   <span>{theme === 'light' ? '● Currently Active' : 'Select Light Theme'}</span>
                 </div>
               </div>
@@ -484,8 +484,8 @@ export default function Settings({ theme = 'light', setTheme, toggleTheme }) {
                 }}
                 className={`p-5 rounded-2xl border cursor-pointer transition-all duration-200 shadow-2xs ${
                   theme === 'dark'
-                    ? 'bg-[#F5F9FF] border-[#2563EB] shadow-xs' 
-                    : 'bg-white border-[#E2E8F0] hover:border-[#2563EB]/40'
+                    ? 'bg-[#F5F9FF] border-ctp-accent shadow-xs' 
+                    : 'bg-white border-[#E2E8F0] hover:border-ctp-accent/40'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">

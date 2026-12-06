@@ -33,6 +33,9 @@ function StatusDot({ color }) {
   );
 }
 
+// Frequency heat: the most common indicators read red, mid-range amber, the rest blue
+const heatColor = (share) => (share >= 0.85 ? 'var(--ctp-danger)' : share >= 0.6 ? 'var(--ctp-warn)' : share >= 0.35 ? '#4d8dff' : 'var(--ctp-safe)');
+
 function StatCard({ label, value, hint, color, index, total }) {
   const reduced = useReducedMotion();
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
@@ -42,12 +45,13 @@ function StatCard({ label, value, hint, color, index, total }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: EASE, delay: index * 0.07 }}
     >
-      <TiltCard max={3} className="h-full rounded-2xl border border-ctp-border bg-ctp-surface p-5 shadow-[var(--ctp-shadow-sm)] transition-colors hover:border-ctp-border-strong">
+      <TiltCard max={3} className="ctp-stat h-full rounded-2xl border border-ctp-border bg-ctp-surface p-5 shadow-[var(--ctp-shadow-sm)] transition-colors hover:border-ctp-border-strong">
+        {color && <span className="ctp-stat-bar" style={{ background: color }} aria-hidden="true" />}
         <div className="relative z-10 flex items-center justify-between text-[13px] text-ctp-text-2">
           <span>{label}</span>
           {color && <StatusDot color={color} />}
         </div>
-        <div className="relative z-10 mt-3 text-4xl font-semibold tracking-[-0.03em]" style={color ? { color } : undefined}>
+        <div className="relative z-10 mt-3 text-4xl font-semibold tracking-[-0.03em] text-ctp-text">
           <CountUp value={value} />
         </div>
         <div className="relative z-10 mt-2 text-[12px] text-ctp-text-muted">
@@ -122,11 +126,12 @@ function IndicatorBars({ items }) {
         <li key={it.name}>
           <div className="flex items-baseline justify-between gap-4 text-[13px]">
             <span className="truncate text-ctp-text-2" title={it.name}>{it.name}</span>
-            <span className="shrink-0 font-medium tabular-nums">{it.count}</span>
+            <span className="shrink-0 font-medium tabular-nums" style={{ color: heatColor(it.count / max) }}>{it.count}</span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ctp-border">
             <motion.div
-              className="h-full rounded-full bg-ctp-accent"
+              className="h-full rounded-full"
+              style={{ background: heatColor(it.count / max) }}
               initial={{ width: reduced ? `${(it.count / max) * 100}%` : 0 }}
               animate={{ width: `${(it.count / max) * 100}%` }}
               transition={{ duration: 1, ease: EASE, delay: 0.25 + i * 0.08 }}
@@ -320,10 +325,20 @@ export default function Dashboard({ setActivePage }) {
   useEffect(() => { load(); }, [load]);
 
   const total = stats?.total_scans ?? 0;
+  const [tab, setTab] = useState('overview');
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'activity', label: 'Activity' },
+    ...(sec ? [{ id: 'detection', label: 'Detection' }] : []),
+    ...(engines ? [{ id: 'engines', label: 'Engines' }] : []),
+  ];
+  const current = tabs.some((x) => x.id === tab) ? tab : 'overview';
+  const card = 'rounded-2xl border border-ctp-border bg-ctp-surface p-6';
+  const fade = reduced ? {} : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: EASE } };
+  const unclassified = stats ? stats.total_scans - (stats.safe_count + stats.suspicious_count + stats.phishing_count + (stats.unverified_count || 0)) : 0;
 
   return (
-    <div className="space-y-12 py-6 sm:py-10">
-      {/* Overview */}
+    <div className="space-y-8 py-6 sm:py-10">
       <section aria-labelledby="overview-title" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -354,59 +369,78 @@ export default function Dashboard({ setActivePage }) {
 
         {stats && (
           <>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <StatCard index={0} label="Total analyses" value={stats.total_scans} hint={`${stats.urls_analyzed} URLs`} total={total} />
-              <StatCard index={1} label="Safe" value={stats.safe_count} hint="All channels" color="var(--ctp-safe)" total={total} />
-              <StatCard index={2} label="Suspicious" value={stats.suspicious_count} hint="All channels" color="var(--ctp-warn)" total={total} />
-              <StatCard index={3} label="Dangerous" value={stats.phishing_count} hint="All channels" color="var(--ctp-danger)" total={total} />
+            {/* Section switcher */}
+            <div className="dash-tabs" role="tablist" aria-label="Dashboard sections">
+              {tabs.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  id={`dash-tab-${x.id}`}
+                  aria-selected={current === x.id}
+                  aria-controls={`dash-panel-${x.id}`}
+                  onClick={() => setTab(x.id)}
+                  className={`dash-tab ${current === x.id ? 'is-on' : ''}`}
+                >
+                  {current === x.id && <motion.span layoutId="dash-tab-bg" className="dash-tab-bg" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                  <span>{x.label}</span>
+                </button>
+              ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-              <motion.div
-                initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
-                className="rounded-2xl border border-ctp-border bg-ctp-surface p-6 lg:col-span-2"
-              >
-                <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Threat overview</h2>
-                <Donut safe={stats.safe_count} suspicious={stats.suspicious_count} danger={stats.phishing_count} unverified={stats.unverified_count || 0} />
-                {stats.total_scans > stats.safe_count + stats.suspicious_count + stats.phishing_count + (stats.unverified_count || 0) && (
-                  <p className="mt-5 text-[12px] text-ctp-text-muted">{stats.total_scans - (stats.safe_count + stats.suspicious_count + stats.phishing_count + (stats.unverified_count || 0))} analyses have no risk classification and are not shown.</p>
-                )}
-              </motion.div>
-
-              <motion.div
-                initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.32 }}
-                className="rounded-2xl border border-ctp-border bg-ctp-surface p-6 lg:col-span-3"
-              >
-                <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Most frequent threat indicators</h2>
-                <IndicatorBars items={stats.top_threat_indicators || []} />
-              </motion.div>
-            </div>
-
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.4 }}
-              className="rounded-2xl border border-ctp-border bg-ctp-surface p-6"
-            >
-              <h2 className="mb-2 text-sm font-medium text-ctp-text-2">Recent scanning activity</h2>
-              <Activity items={stats.recent_activity || []} />
-            </motion.div>
-
-            {sec && (
-              <>
-                <div className="pt-4">
-                  <p className="text-[13px] tracking-wide text-ctp-accent-text">Threat detection</p>
-                  <h2 className="ctp-display mt-2 text-[length:var(--ctp-text-h2)]">Links and QR codes</h2>
-                </div>
-                <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-                  <StatCard index={0} label="URLs scanned" value={sec.totals.urls_scanned} hint="Pasted links" />
-                  <StatCard index={1} label="QR codes scanned" value={sec.totals.qr_scanned} hint="Images, PDFs, camera" />
-                  <StatCard index={2} label="Malicious" value={sec.totals.malicious} hint="Dangerous verdicts" color="var(--ctp-danger)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
-                  <StatCard index={3} label="Suspicious" value={sec.totals.suspicious} hint="Caution advised" color="var(--ctp-warn)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
-                  <StatCard index={4} label="Safe" value={sec.totals.safe} hint="Confirmed low risk" color="var(--ctp-safe)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
-                  <StatCard index={5} label="Unverified" value={sec.totals.unverified} hint="Low risk, unconfirmed" color="var(--ctp-text-muted)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
+            {current === 'overview' && (
+              <motion.div key="overview" role="tabpanel" id="dash-panel-overview" aria-labelledby="dash-tab-overview" className="space-y-4" {...fade}>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <StatCard index={0} label="Total analyses" value={stats.total_scans} hint={`${stats.urls_analyzed} URLs`} total={total} />
+                  <StatCard index={1} label="Safe" value={stats.safe_count} hint="All channels" color="var(--ctp-safe)" total={total} />
+                  <StatCard index={2} label="Suspicious" value={stats.suspicious_count} hint="All channels" color="var(--ctp-warn)" total={total} />
+                  <StatCard index={3} label="Dangerous" value={stats.phishing_count} hint="All channels" color="var(--ctp-danger)" total={total} />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-                  <div className="rounded-2xl border border-ctp-border bg-ctp-surface p-6 lg:col-span-3">
+                  <div className={`${card} lg:col-span-2`}>
+                    <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Threat overview</h2>
+                    <Donut safe={stats.safe_count} suspicious={stats.suspicious_count} danger={stats.phishing_count} unverified={stats.unverified_count || 0} />
+                    {unclassified > 0 && (
+                      <p className="mt-5 text-[12px] text-ctp-text-muted">{unclassified} analyses have no risk classification and are not shown.</p>
+                    )}
+                  </div>
+                  <div className={`${card} lg:col-span-3`}>
+                    <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Most frequent threat indicators</h2>
+                    <IndicatorBars items={stats.top_threat_indicators || []} />
+                  </div>
+                </div>
+
+                {/* Tools: compact launcher */}
+                <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2" aria-label="Protection suite">
+                  {SERVICES.map((s) => {
+                    const Icon = s.icon;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setActivePage(s.route)}
+                        className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-ctp-border bg-ctp-surface p-4 text-left transition-colors hover:border-ctp-border-strong active:scale-[0.99]"
+                      >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ctp-border bg-ctp-bg-2 text-ctp-accent-text">
+                          <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium">{s.title}</span>
+                          <span className="mt-0.5 block truncate text-[13px] text-ctp-text-2">{s.description}</span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-ctp-text-muted transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+
+            {current === 'activity' && (
+              <motion.div key="activity" role="tabpanel" id="dash-panel-activity" aria-labelledby="dash-tab-activity" className="space-y-4" {...fade}>
+                {sec && (
+                  <div className={card}>
                     <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Scans over the last 14 days</h2>
                     <TrendChart days={sec.timeline} />
                     <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ctp-text-muted">
@@ -415,83 +449,74 @@ export default function Dashboard({ setActivePage }) {
                       <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm" style={{ background: 'var(--ctp-danger)' }} />Dangerous</span>
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-ctp-border bg-ctp-surface p-6 lg:col-span-2">
-                    <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Flags by threat-intelligence source</h2>
-                    {sec.source_detections.length ? (
-                      <ul className="space-y-4">
-                        {sec.source_detections.map((s) => (
-                          <li key={s.source}>
-                            <div className="flex items-baseline justify-between text-[13px]">
-                              <span className="text-ctp-text-2">{s.source}</span>
-                              <span className="tabular-nums"><strong className="font-medium">{s.flagged}</strong> <span className="text-ctp-text-muted">flagged / {s.queried} answered</span></span>
-                            </div>
-                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ctp-border">
-                              <div className="h-full rounded-full" style={{ width: `${s.queried ? (s.flagged / s.queried) * 100 : 0}%`, background: 'var(--ctp-danger)' }} />
-                            </div>
+                )}
+                <div className={card}>
+                  <h2 className="mb-2 text-sm font-medium text-ctp-text-2">Recent scanning activity</h2>
+                  <Activity items={stats.recent_activity || []} />
+                </div>
+                {sec && (
+                  <div className={card}>
+                    <h2 className="mb-2 text-sm font-medium text-ctp-text-2">Latest verdicts</h2>
+                    {sec.recent.length ? (
+                      <ul className="divide-y divide-ctp-border">
+                        {sec.recent.slice(0, 6).map((r) => (
+                          <li key={r.id} className="flex items-center gap-4 py-3">
+                            <span className="w-12 shrink-0 rounded-md border border-ctp-border px-1.5 py-0.5 text-center text-[11px] text-ctp-text-muted">{r.type}</span>
+                            <span className="min-w-0 flex-1 truncate text-sm" title={r.domain}>{r.domain}</span>
+                            <VerdictChip verdict={r.verdict} />
+                            <span className="w-10 shrink-0 text-right text-sm font-medium tabular-nums">{Math.round(r.score)}</span>
                           </li>
                         ))}
                       </ul>
-                    ) : (
-                      <p className="text-sm text-ctp-text-muted">No reputation source has answered a scan yet. Add API keys to enable them.</p>
-                    )}
+                    ) : <p className="text-sm text-ctp-text-muted">No scans yet.</p>}
                   </div>
-                </div>
+                )}
+              </motion.div>
+            )}
 
-                <div className="rounded-2xl border border-ctp-border bg-ctp-surface p-6">
-                  <h2 className="mb-2 text-sm font-medium text-ctp-text-2">Latest verdicts</h2>
-                  {sec.recent.length ? (
-                    <ul className="divide-y divide-ctp-border">
-                      {sec.recent.slice(0, 6).map((r) => (
-                        <li key={r.id} className="flex items-center gap-4 py-3">
-                          <span className="w-12 shrink-0 rounded-md border border-ctp-border px-1.5 py-0.5 text-center text-[11px] text-ctp-text-muted">{r.type}</span>
-                          <span className="min-w-0 flex-1 truncate text-sm" title={r.domain}>{r.domain}</span>
-                          <VerdictChip verdict={r.verdict} />
-                          <span className="w-10 shrink-0 text-right text-sm font-medium tabular-nums">{Math.round(r.score)}</span>
+            {current === 'detection' && sec && (
+              <motion.div key="detection" role="tabpanel" id="dash-panel-detection" aria-labelledby="dash-tab-detection" className="space-y-4" {...fade}>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+                  <StatCard index={0} label="URLs scanned" value={sec.totals.urls_scanned} hint="Pasted links" />
+                  <StatCard index={1} label="QR codes scanned" value={sec.totals.qr_scanned} hint="Images, PDFs, camera" />
+                  <StatCard index={2} label="Malicious" value={sec.totals.malicious} hint="Dangerous verdicts" color="var(--ctp-danger)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
+                  <StatCard index={3} label="Suspicious" value={sec.totals.suspicious} hint="Caution advised" color="var(--ctp-warn)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
+                  <StatCard index={4} label="Safe" value={sec.totals.safe} hint="Confirmed low risk" color="var(--ctp-safe)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
+                  <StatCard index={5} label="Unverified" value={sec.totals.unverified} hint="Low risk, unconfirmed" color="var(--ctp-text-muted)" total={sec.totals.urls_scanned + sec.totals.qr_scanned} />
+                </div>
+                <div className={card}>
+                  <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Flags by threat-intelligence source</h2>
+                  {sec.source_detections.length ? (
+                    <ul className="space-y-4">
+                      {sec.source_detections.map((s) => (
+                        <li key={s.source}>
+                          <div className="flex items-baseline justify-between text-[13px]">
+                            <span className="text-ctp-text-2">{s.source}</span>
+                            <span className="tabular-nums"><strong className="font-medium">{s.flagged}</strong> <span className="text-ctp-text-muted">flagged / {s.queried} answered</span></span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ctp-border">
+                            <div className="h-full rounded-full" style={{ width: `${s.queried ? (s.flagged / s.queried) * 100 : 0}%`, background: 'var(--ctp-danger)' }} />
+                          </div>
                         </li>
                       ))}
                     </ul>
-                  ) : <p className="text-sm text-ctp-text-muted">No scans yet.</p>}
+                  ) : (
+                    <p className="text-sm text-ctp-text-muted">No reputation source has answered a scan yet. Add API keys to enable them.</p>
+                  )}
                 </div>
-              </>
+              </motion.div>
             )}
 
-            {engines && (
-              <div className="rounded-2xl border border-ctp-border bg-ctp-surface p-6">
-                <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Detection engines</h2>
-                <EngineGrid data={engines} />
-              </div>
+            {current === 'engines' && engines && (
+              <motion.div key="engines" role="tabpanel" id="dash-panel-engines" aria-labelledby="dash-tab-engines" {...fade}>
+                <div className={card}>
+                  <h2 className="mb-5 text-sm font-medium text-ctp-text-2">Detection engines</h2>
+                  <EngineGrid data={engines} />
+                </div>
+              </motion.div>
             )}
           </>
         )}
-      </section>
-
-      {/* Tools */}
-      <section aria-labelledby="tools-title" className="space-y-6">
-        <h2 id="tools-title" className="ctp-display text-[length:var(--ctp-text-h2)]">Protection suite</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {SERVICES.map((s) => {
-            const Icon = s.icon;
-            return (
-              <TiltCard
-                key={s.id}
-                as="button"
-                type="button"
-                max={3}
-                onClick={() => setActivePage(s.route)}
-                className="group flex w-full cursor-pointer items-start gap-4 rounded-2xl border border-ctp-border bg-ctp-surface p-6 text-left transition-colors hover:border-ctp-border-strong active:scale-[0.99] dashboard-service-card"
-              >
-                <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ctp-border bg-ctp-bg-2 text-ctp-accent-text transition-colors group-hover:border-ctp-accent">
-                  <Icon className="h-5 w-5" strokeWidth={1.6} />
-                </span>
-                <span className="relative z-10 min-w-0 flex-1">
-                  <span className="block text-base font-medium">{s.title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-ctp-text-2">{s.description}</span>
-                </span>
-                <ArrowRight className="relative z-10 mt-1 h-4 w-4 shrink-0 text-ctp-text-muted transition-all group-hover:translate-x-0.5 group-hover:text-ctp-accent-text" />
-              </TiltCard>
-            );
-          })}
-        </div>
       </section>
     </div>
   );

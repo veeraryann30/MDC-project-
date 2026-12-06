@@ -56,7 +56,7 @@ export default function InfrastructureGraph({ elements, summary, disclaimer }) {
           {
             selector: 'node[type = "target_domain"]',
             style: {
-              'border-color': '#2563EB',
+              'border-color': '#a1a1aa',
               'border-width': 3,
               'shape': 'hexagon',
               'text-outline-color': '#DBEAFE'
@@ -120,16 +120,16 @@ export default function InfrastructureGraph({ elements, summary, disclaimer }) {
           {
             selector: ':selected',
             style: {
-              'border-color': '#1E40AF',
+              'border-color': '#e4e4e7',
               'border-width': 3.5,
-              'line-color': '#2563EB',
-              'target-arrow-color': '#2563EB'
+              'line-color': '#a1a1aa',
+              'target-arrow-color': '#a1a1aa'
             }
           },
           {
             selector: '.highlighted',
             style: {
-              'border-color': '#2563EB',
+              'border-color': '#a1a1aa',
               'border-width': 3
             }
           },
@@ -209,13 +209,13 @@ export default function InfrastructureGraph({ elements, summary, disclaimer }) {
       {/* Top Bar with Controls and Legend */}
       <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#F5F9FF]">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-[8px] bg-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB]">
+          <div className="w-7 h-7 rounded-[8px] bg-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center text-ctp-accent-text">
             <Network className="w-4 h-4 stroke-[2]" />
           </div>
           <div>
             <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
               <span>Infrastructure Connections Graph</span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white border border-[#E2E8F0] text-[#2563EB] font-medium">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white border border-[#E2E8F0] text-ctp-accent-text font-medium">
                 Cytoscape Engine
               </span>
             </h3>
@@ -250,7 +250,7 @@ export default function InfrastructureGraph({ elements, summary, disclaimer }) {
           </button>
           <button
             onClick={toggleLayout}
-            className="p-1.5 rounded-[6px] text-[#2563EB] hover:bg-[#DBEAFE]/50 transition-colors cursor-pointer text-[10px] font-mono px-2 font-medium"
+            className="p-1.5 rounded-[6px] text-ctp-accent-text hover:bg-[#DBEAFE]/50 transition-colors cursor-pointer text-[10px] font-mono px-2 font-medium"
             title="Switch Layout"
           >
             {layoutName === 'cose' ? 'Force Layout' : 'Radial'}
@@ -264,8 +264,8 @@ export default function InfrastructureGraph({ elements, summary, disclaimer }) {
 
         {/* Floating Node Badge Legend */}
         <div className="absolute top-3 left-3 pointer-events-none flex flex-wrap gap-1.5 max-w-md">
-          <span className="px-2 py-0.5 rounded bg-white/95 border border-[#2563EB]/30 text-[#2563EB] text-[10px] font-mono flex items-center gap-1 shadow-sm backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-[#2563EB]" /> Target
+          <span className="px-2 py-0.5 rounded bg-white/95 border border-ctp-accent/30 text-ctp-accent-text text-[10px] font-mono flex items-center gap-1 shadow-sm backdrop-blur-sm">
+            <span className="w-2 h-2 rounded-full bg-ctp-accent-solid" /> Target
           </span>
           <span className="px-2 py-0.5 rounded bg-white/95 border border-[#1D4ED8]/30 text-[#1D4ED8] text-[10px] font-mono flex items-center gap-1 shadow-sm backdrop-blur-sm">
             <span className="w-2 h-2 rounded-full bg-[#1D4ED8]" /> Resolved IP

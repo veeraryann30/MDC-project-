@@ -24,10 +24,10 @@ export default function ThreatCard({ threat, isSafe = false }) {
     },
     LOW: {
       border: 'border-[#DBEAFE]',
-      badge: 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]',
+      badge: 'bg-[#EFF6FF] text-ctp-accent-text border-[#BFDBFE]',
       icon: Info,
-      iconColor: 'text-[#2563EB]',
-      accentBar: 'bg-[#2563EB]'
+      iconColor: 'text-ctp-accent-text',
+      accentBar: 'bg-ctp-accent-solid'
     },
     INFORMATIONAL: {
       border: 'border-[#BBF7D0]',
@@ -90,7 +90,7 @@ export default function ThreatCard({ threat, isSafe = false }) {
           {/* 1. What was detected */}
           <div>
             <div className="flex items-center gap-1.5 text-[#111827] font-semibold mb-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-ctp-accent-solid" />
               <span>What Was Detected</span>
             </div>
             <p className="text-[#475569] pl-3 leading-relaxed text-xs">
@@ -122,8 +122,8 @@ export default function ThreatCard({ threat, isSafe = false }) {
 
           {/* 4. What the user should do */}
           <div className="pt-2 border-t border-[#E2E8F0]">
-            <div className="flex items-center gap-1.5 text-[#2563EB] font-semibold mb-1">
-              <ArrowRight className="w-3.5 h-3.5 text-[#2563EB]" />
+            <div className="flex items-center gap-1.5 text-ctp-accent-text font-semibold mb-1">
+              <ArrowRight className="w-3.5 h-3.5 text-ctp-accent-text" />
               <span>Recommended Operator Action</span>
             </div>
             <p className="text-[#111827] pl-3 font-medium bg-white p-3 rounded-lg border border-[#DBEAFE] text-xs shadow-2xs">

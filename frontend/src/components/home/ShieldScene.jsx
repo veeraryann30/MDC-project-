@@ -3,8 +3,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const PURPLE = '#a855f7';
-const PURPLE_SOFT = '#c084fc';
+const PURPLE = '#d4d4d8';
+const PURPLE_SOFT = '#fafafa';
 
 /** Shield outline (centred, ~2 units tall). */
 function makeShieldShape(scale = 1) {

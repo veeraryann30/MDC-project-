@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import LandingNavbar from '../components/layout/LandingNavbar';
 import LandingFooter from '../components/layout/LandingFooter';
 import HeroSection from '../components/home/HeroSection';
-import FeatureCards from '../components/home/FeatureCards';
 import CursorAccent from '../components/common/CursorAccent';
 import UrlScanner from '../components/scanner/UrlScanner';
 
@@ -28,12 +27,7 @@ export default function Home({ setActivePage, setScanResult, theme, toggleTheme,
   };
 
   const handleExploreProtection = () => {
-    const section = document.getElementById('protection-overview');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    } else if (setActivePage) {
-      setActivePage('dashboard');
-    }
+    if (setActivePage) setActivePage('services');
   };
 
   const handleScanComplete = (result) => {
@@ -42,7 +36,7 @@ export default function Home({ setActivePage, setScanResult, theme, toggleTheme,
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111827] flex flex-col font-sans selection:bg-[#2563EB] selection:text-white relative overflow-x-clip">
+    <div className="min-h-screen bg-ctp-bg text-ctp-text flex flex-col font-sans selection:bg-ctp-accent selection:text-ctp-bg relative overflow-x-clip">
       {/* ======================================================================
           1. NAVIGATION BAR
           ====================================================================== */}
@@ -59,10 +53,6 @@ export default function Home({ setActivePage, setScanResult, theme, toggleTheme,
       <main className="flex-1 relative z-10 flex flex-col">
         {/* 2. HERO - dark cinematic section with lazy 3D shield (see components/home/HeroSection) */}
         <HeroSection onScan={handleScanLink} onExplore={handleExploreProtection} />
-
-
-        {/* 3. FEATURES - four cards with CSS-3D illustrations */}
-        <FeatureCards setActivePage={setActivePage} />
 
         {/* 4. SCANNER - dark, same surface as hero and services */}
         <section className="ctp-dark bg-ctp-bg text-ctp-text border-t border-ctp-border">

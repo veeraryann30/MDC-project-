@@ -164,7 +164,7 @@ export default function ThreatAnalysis({ features = {}, details = {}, riskScore 
               <div>
                 <div className="flex items-center justify-between pb-3.5 border-b border-[#E2E8F0] mb-3.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-[#F5F9FF] border border-[#DBEAFE] text-[#2563EB]">
+                    <div className="p-2 rounded-xl bg-[#F5F9FF] border border-[#DBEAFE] text-ctp-accent-text">
                       <Icon className="w-4 h-4 stroke-[2]" />
                     </div>
                     <div>
@@ -182,7 +182,7 @@ export default function ThreatAnalysis({ features = {}, details = {}, riskScore 
                         {getStatusBadge(factor.status)}
                       </div>
                       <div className="flex items-baseline justify-between text-[11px] font-mono">
-                        <span className="text-[#2563EB] font-bold">{factor.value}</span>
+                        <span className="text-ctp-accent-text font-bold">{factor.value}</span>
                         <span className="text-[#64748B] text-right truncate max-w-[200px]">{factor.note}</span>
                       </div>
                     </div>

@@ -35,14 +35,14 @@ export default function InfrastructureDetails({ dns, ssl, registration, network 
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2.5 px-5 py-3.5 text-xs font-mono font-medium transition-all whitespace-nowrap cursor-pointer border-b-2 ${
                 isActive
-                  ? 'border-[#2563EB] text-[#2563EB] bg-white font-semibold'
+                  ? 'border-ctp-accent text-ctp-accent-text bg-white font-semibold'
                   : 'border-transparent text-[#64748B] hover:text-[#111827] hover:bg-white/50'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-ctp-accent-text' : 'text-[#64748B]'}`} />
               <span>{tab.label}</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                isActive ? 'bg-[#DBEAFE] text-[#2563EB]' : 'bg-slate-100 text-[#64748B]'
+                isActive ? 'bg-[#DBEAFE] text-ctp-accent-text' : 'bg-slate-100 text-[#64748B]'
               }`}>
                 {tab.badge}
               </span>
@@ -95,7 +95,7 @@ export default function InfrastructureDetails({ dns, ssl, registration, network 
 
                 <div className="p-4 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] space-y-2">
                   <span className="text-[10px] text-[#64748B] uppercase font-semibold">Certificate Authority (Issuer)</span>
-                  <div className="text-sm font-bold text-[#2563EB]">{sslData.issuer || 'Unavailable'}</div>
+                  <div className="text-sm font-bold text-ctp-accent-text">{sslData.issuer || 'Unavailable'}</div>
                   <div className="text-[#64748B]">Issuer Org: {sslData.issuer_org || 'Unavailable'}</div>
                   <div className="text-[#64748B]">Serial: {sslData.serial_number || 'Unavailable'}</div>
                 </div>
@@ -153,7 +153,7 @@ export default function InfrastructureDetails({ dns, ssl, registration, network 
                 {dnsData.a_records && dnsData.a_records.length > 0 ? (
                   <ul className="space-y-1">
                     {dnsData.a_records.map((ip, i) => (
-                      <li key={i} className="text-[#2563EB] font-semibold">{ip}</li>
+                      <li key={i} className="text-ctp-accent-text font-semibold">{ip}</li>
                     ))}
                   </ul>
                 ) : (

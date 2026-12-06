@@ -106,13 +106,13 @@ export default function PhishTrace({ setActivePage }) {
       {/* 1. SOC HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0] print:hidden">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB] text-xs font-semibold uppercase tracking-wider">
-            <Compass className="w-3.5 h-3.5 animate-spin-slow text-[#2563EB]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text text-xs font-semibold uppercase tracking-wider">
+            <Compass className="w-3.5 h-3.5 animate-spin-slow text-ctp-accent-text" />
             <span>SOC Reconnaissance Console</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight flex items-center gap-3">
             <span>PHISH TRACE</span>
-            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#2563EB] border border-[#BFDBFE]">
+            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-ctp-accent-text border border-[#BFDBFE]">
               v2.0 THREAT INTEL
             </span>
           </h1>
@@ -124,10 +124,10 @@ export default function PhishTrace({ setActivePage }) {
         <div className="flex items-center gap-2.5 self-start md:self-auto">
           <button
             onClick={() => setShowHistoryModal(!showHistoryModal)}
-            className="px-4 py-2 rounded-full bg-white hover:bg-[#F5F9FF] border border-[#E2E8F0] hover:border-[#2563EB] text-xs font-mono font-medium text-[#111827] flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+            className="px-4 py-2 rounded-full bg-white hover:bg-[#F5F9FF] border border-[#E2E8F0] hover:border-ctp-accent text-xs font-mono font-medium text-[#111827] flex items-center gap-2 shadow-sm transition-all cursor-pointer"
             title="View Trace Audit History"
           >
-            <History className="w-4 h-4 text-[#2563EB]" />
+            <History className="w-4 h-4 text-ctp-accent-text" />
             <span>Audit History ({historyItems.length})</span>
           </button>
         </div>
@@ -148,13 +148,13 @@ export default function PhishTrace({ setActivePage }) {
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="Enter suspicious link or domain (e.g. paypa1-account-verification.xyz/login.php)..."
                 disabled={isTracing}
-                className="w-full pl-10 pr-4 py-3 bg-[#F5F9FF] border border-[#E2E8F0] rounded-xl text-xs sm:text-sm font-mono text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                className="w-full pl-10 pr-4 py-3 bg-[#F5F9FF] border border-[#E2E8F0] rounded-xl text-xs sm:text-sm font-mono text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus:border-ctp-accent focus:ring-2 focus:ring-ctp-accent/20 transition-all"
               />
             </div>
             <button
               type="submit"
               disabled={isTracing || !urlInput.trim()}
-              className="px-7 py-3 bg-gradient-to-r from-[#2563EB] to-[#1E40AF] hover:from-[#1E40AF] hover:to-[#1D4ED8] disabled:opacity-50 text-white font-mono font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm hover:shadow shrink-0"
+              className="px-7 py-3 bg-gradient-to-r from-ctp-accent-solid to-ctp-accent-solid hover:from-ctp-accent-hover hover:to-ctp-accent-hover disabled:opacity-50 text-white font-mono font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm hover:shadow shrink-0"
             >
               {isTracing ? (
                 <>
@@ -179,7 +179,7 @@ export default function PhishTrace({ setActivePage }) {
               key={idx}
               onClick={() => handleTraceSubmit(null, st.url)}
               disabled={isTracing}
-              className="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#DBEAFE] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[11px] font-mono text-[#2563EB] hover:text-[#1E40AF] transition-all cursor-pointer"
+              className="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#DBEAFE] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[11px] font-mono text-ctp-accent-text hover:text-ctp-text-2 transition-all cursor-pointer"
             >
               {st.label}
             </button>
@@ -206,8 +206,8 @@ export default function PhishTrace({ setActivePage }) {
         {isTracing && (
           <div className="p-5 sm:p-6 rounded-2xl bg-[#F5F9FF] border border-[#BFDBFE] space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-[#2563EB] flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
+              <span className="text-xs font-mono font-bold text-ctp-accent-text flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-ctp-accent-solid animate-ping" />
                 Active Reconnaissance Pipeline Running...
               </span>
               <span className="text-xs font-mono text-[#64748B]">
@@ -227,7 +227,7 @@ export default function PhishTrace({ setActivePage }) {
                       isComplete
                         ? 'bg-emerald-50 border-emerald-200 text-[#16A34A]'
                         : isCurrent
-                        ? 'bg-white border-[#2563EB] text-[#2563EB] shadow-sm'
+                        ? 'bg-white border-ctp-accent text-ctp-accent-text shadow-sm'
                         : 'bg-white/60 border-[#E2E8F0] text-[#64748B]'
                     }`}
                   >
@@ -249,7 +249,7 @@ export default function PhishTrace({ setActivePage }) {
         <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-lg space-y-4 print:hidden">
           <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
             <h3 className="text-sm font-semibold text-[#111827] font-mono flex items-center gap-2">
-              <History className="w-4 h-4 text-[#2563EB]" />
+              <History className="w-4 h-4 text-ctp-accent-text" />
               <span>Historical Infrastructure Traces</span>
             </h3>
             <button
@@ -276,7 +276,7 @@ export default function PhishTrace({ setActivePage }) {
                 {historyItems.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F5F9FF] transition-colors">
                     <td className="py-2.5 text-[#111827] font-semibold">{item.domain}</td>
-                    <td className="py-2.5 text-[#2563EB]">{item.ip || 'Unavailable'}</td>
+                    <td className="py-2.5 text-ctp-accent-text">{item.ip || 'Unavailable'}</td>
                     <td className="py-2.5 text-[#64748B]">{item.country || 'Unavailable'}</td>
                     <td className="py-2.5">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -293,7 +293,7 @@ export default function PhishTrace({ setActivePage }) {
                     <td className="py-2.5 text-right">
                       <button
                         onClick={() => handleLoadHistoricalTrace(item.id)}
-                        className="px-2.5 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#DBEAFE] border border-[#E2E8F0] text-[#2563EB] text-[10px] font-semibold transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#DBEAFE] border border-[#E2E8F0] text-ctp-accent-text text-[10px] font-semibold transition-colors cursor-pointer"
                       >
                         Load Dossier
                       </button>
@@ -323,7 +323,7 @@ export default function PhishTrace({ setActivePage }) {
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-1">
               <span className="text-[10px] text-[#64748B] uppercase font-semibold">Subdomain</span>
-              <div className="text-sm font-bold text-[#2563EB] truncate">
+              <div className="text-sm font-bold text-ctp-accent-text truncate">
                 {traceResult.domain_components?.subdomain || 'None (Apex Domain)'}
               </div>
               <span className="text-[10px] text-[#64748B] block truncate">
@@ -333,7 +333,7 @@ export default function PhishTrace({ setActivePage }) {
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-1">
               <span className="text-[10px] text-[#64748B] uppercase font-semibold">Top-Level Domain (TLD)</span>
-              <div className="text-sm font-bold text-[#1E40AF] truncate">
+              <div className="text-sm font-bold text-ctp-text-2 truncate">
                 {traceResult.domain_components?.tld || '.com'}
               </div>
               <span className="text-[10px] text-[#64748B] block truncate">
@@ -367,10 +367,10 @@ export default function PhishTrace({ setActivePage }) {
             <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-sm p-5 sm:p-6 space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                 <h3 className="text-sm font-semibold text-[#111827] font-mono flex items-center gap-2">
-                  <Server className="w-4 h-4 text-[#2563EB]" />
+                  <Server className="w-4 h-4 text-ctp-accent-text" />
                   <span>Network & Autonomous System Telemetry</span>
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text font-semibold">
                   BGP Routing
                 </span>
               </div>
@@ -378,7 +378,7 @@ export default function PhishTrace({ setActivePage }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
                 <div className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] space-y-1">
                   <span className="text-[10px] text-[#64748B] uppercase">Autonomous System</span>
-                  <div className="text-sm font-bold text-[#2563EB]">
+                  <div className="text-sm font-bold text-ctp-accent-text">
                     {traceResult.ip_intelligence?.asn || 'Unavailable'}
                   </div>
                   <span className="text-[10px] text-[#64748B] block truncate">
@@ -460,7 +460,7 @@ export default function PhishTrace({ setActivePage }) {
       {/* Empty State / Call to Action */}
       {!traceResult && !isTracing && (
         <div className="p-12 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center mx-auto text-[#2563EB]">
+          <div className="w-14 h-14 rounded-2xl bg-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center mx-auto text-ctp-accent-text">
             <Compass className="w-7 h-7 stroke-[1.8]" />
           </div>
           <h3 className="text-lg font-bold text-[#111827]">

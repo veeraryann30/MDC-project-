@@ -63,17 +63,25 @@ function QuizObject() {
 }
 
 const FEATURES = [
-  { id: 'url', title: 'URL Scanner', description: 'Paste any link. Get a risk score and a plain-language explanation, without ever opening it.', route: 'scanner', tone: 'purple', Object: LinkObject },
+  { id: 'url', title: 'URL Scanner', description: 'Paste any link. Get a risk score and a plain-language explanation, without ever opening it.', route: 'scanner', tone: 'blue', Object: LinkObject },
   { id: 'qr', title: 'QR Scanner', description: 'Upload a QR code from an image or PDF and see where it really leads before you scan.', route: 'qr-scanner', tone: 'green', Object: QrObject },
   { id: 'learn', title: 'Learn', description: 'Short lessons on how phishing works and the signs attackers hope you will miss.', route: 'learn', tone: 'amber', Object: BookObject },
-  { id: 'quiz', title: 'Quiz', description: 'Test your instincts on realistic links and messages, with the reasoning explained.', route: 'learn', tone: 'purple', Object: QuizObject },
+  { id: 'quiz', title: 'Quiz', description: 'Test your instincts on realistic links and messages, with the reasoning explained.', route: 'learn', tone: 'rose', Object: QuizObject },
+];
+
+const MORE = [
+  { title: 'Bulk link checker', hint: 'Many links, one table', route: 'bulk-scanner' },
+  { title: 'Phish Trace', hint: 'Who is behind a link', route: 'phish-trace' },
+  { title: 'Threat intelligence', hint: 'Feeds and signatures', route: 'threat-intel' },
+  { title: 'Analytics', hint: 'Detection trends', route: 'analytics' },
+  { title: 'Scan history', hint: 'Past results', route: 'history' },
 ];
 
 export default function FeatureCards({ setActivePage }) {
   const reduced = useReducedMotion();
 
   return (
-    <section id="protection-overview" className="ctp-dark bg-ctp-bg text-ctp-text border-t border-ctp-border">
+    <section id="protection-overview" className="ctp-dark bg-ctp-bg text-ctp-text border-t border-ctp-border scroll-mt-24" aria-labelledby="services-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-20 sm:pb-28">
         <div className="max-w-2xl">
           <motion.p
@@ -81,9 +89,9 @@ export default function FeatureCards({ setActivePage }) {
             viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE }}
             className="text-[13px] tracking-wide text-ctp-accent-text"
           >
-            Features
+            Services
           </motion.p>
-          <motion.h2
+          <motion.h2 id="services-title"
             initial={reduced ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.8, ease: EASE, delay: 0.05 }}
             className="ctp-display mt-4 text-[length:var(--ctp-text-h1)]"
@@ -123,6 +131,20 @@ export default function FeatureCards({ setActivePage }) {
               </motion.div>
             );
           })}
+        </div>
+        {/* More services, as quiet links */}
+        <div className="svc-more">
+          <span className="svc-more-label">Also included</span>
+          <ul>
+            {MORE.map((m) => (
+              <li key={m.route}>
+                <button type="button" className="svc-chip" onClick={() => setActivePage && setActivePage(m.route)}>
+                  <span>{m.title}</span>
+                  <small>{m.hint}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

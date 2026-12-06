@@ -30,13 +30,13 @@ function StaticShield({ pulse }) {
           <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      <path d="M100 8c29 8 54 11 80 15v72c0 63-35 107-80 131C55 203 20 159 20 95V23c26-4 51-7 80-15z" stroke="#a855f7" strokeWidth="3" filter="url(#hs-glow)" fill="url(#hs-body)" />
-      <path d="M100 30c22 6 42 8 62 11v55c0 48-26 82-62 102-36-20-62-54-62-102V41c20-3 40-5 62-11z" stroke="#c084fc" strokeOpacity=".8" strokeWidth="1.2" />
+      <path d="M100 8c29 8 54 11 80 15v72c0 63-35 107-80 131C55 203 20 159 20 95V23c26-4 51-7 80-15z" stroke="currentColor" strokeWidth="3" filter="url(#hs-glow)" fill="url(#hs-body)" />
+      <path d="M100 30c22 6 42 8 62 11v55c0 48-26 82-62 102-36-20-62-54-62-102V41c20-3 40-5 62-11z" stroke="currentColor" strokeOpacity=".8" strokeWidth="1.2" />
       <rect x="74" y="98" width="52" height="42" rx="8" fill="#26262c" stroke="#3d3d46" />
       <path d="M85 98V88a15 15 0 0130 0v10" stroke="#d4d4dc" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="100" cy="116" r="5" fill="#c084fc" />
-      <rect x="98" y="118" width="4" height="12" rx="2" fill="#c084fc" />
-      {pulse > 0 && <circle key={pulse} cx="100" cy="115" r="60" stroke="#c084fc" strokeWidth="1.5" className="ctp-static-pulse" />}
+      <circle cx="100" cy="116" r="5" fill="currentColor" />
+      <rect x="98" y="118" width="4" height="12" rx="2" fill="currentColor" />
+      {pulse > 0 && <circle key={pulse} cx="100" cy="115" r="60" stroke="currentColor" strokeWidth="1.5" className="ctp-static-pulse" />}
     </svg>
   );
 }

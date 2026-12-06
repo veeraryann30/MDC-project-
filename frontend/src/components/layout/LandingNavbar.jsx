@@ -7,9 +7,7 @@ import Logo from '../common/Logo';
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', action: 'home', active: ['home'] },
   { id: 'scanner', label: 'Scanner', action: 'scan', active: ['scanner', 'qr-scanner'] },
-  { id: 'services', label: 'Services', action: 'features', active: ['dashboard'] },
-  { id: 'how', label: 'How it Works', action: 'how-it-works', active: [], lgOnly: true },
-  { id: 'about', label: 'About', mobileLabel: 'About Architecture', action: 'about', active: ['about'] },
+  { id: 'services', label: 'Services', action: 'features', active: ['services'] },
 ];
 
 /**
@@ -56,21 +54,19 @@ export default function LandingNavbar({
     } else if (pageId === 'scan') {
       if (setActivePage) setActivePage('scanner');
     } else if (pageId === 'how-it-works') {
-      if (openAboutModal) {
-        openAboutModal();
+      // Scroll to the "How it works" section on the landing page; from other pages go home first.
+      const goTo = () => {
+        const el = document.getElementById('how-it-works');
+        if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      };
+      if (activePage === 'home') {
+        goTo();
       } else if (setActivePage) {
-        setActivePage('about');
+        setActivePage('home');
+        setTimeout(goTo, 600);
       }
     } else if (pageId === 'features') {
-      if (setActivePage) {
-        setActivePage('dashboard');
-      }
-    } else if (pageId === 'about') {
-      if (openAboutModal) {
-        openAboutModal();
-      } else if (setActivePage) {
-        setActivePage('about');
-      }
+      if (setActivePage) setActivePage('services');
     }
   };
 
@@ -111,7 +107,7 @@ export default function LandingNavbar({
                 onFocus={() => setHoverId(item.id)}
                 onBlur={() => setHoverId(null)}
                 className={`relative whitespace-nowrap px-3.5 py-1.5 rounded-full font-medium transition-colors duration-200 cursor-pointer ${item.lgOnly ? 'hidden lg:inline-block' : ''} ${
-                  dark ? (pillOn || isActive ? 'text-ctp-text' : 'text-ctp-text-2') : (pillOn || isActive ? 'text-[#2563EB]' : 'text-[#64748B]')
+                  dark ? (pillOn || isActive ? 'text-ctp-text' : 'text-ctp-text-2') : (pillOn || isActive ? 'text-ctp-accent-text' : 'text-[#64748B]')
                 } ${isActive ? 'font-semibold' : ''}`}
               >
                 {pillOn && (
@@ -191,7 +187,7 @@ export default function LandingNavbar({
                   className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                     dark
                       ? `${item.active?.includes(activePage) ? 'text-ctp-text' : 'text-ctp-text-2'} hover:bg-ctp-surface-2 hover:text-ctp-text`
-                      : `${item.active?.includes(activePage) ? 'text-[#111827]' : 'text-[#64748B]'} hover:text-[#2563EB] hover:bg-[#F5F9FF]`
+                      : `${item.active?.includes(activePage) ? 'text-[#111827]' : 'text-[#64748B]'} hover:text-ctp-text hover:bg-[#F5F9FF]`
                   }`}
                 >
                   {item.mobileLabel || item.label}

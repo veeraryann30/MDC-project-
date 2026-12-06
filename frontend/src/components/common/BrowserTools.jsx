@@ -50,14 +50,14 @@ export default function BrowserTools() {
               ref={linkRef}
               draggable="true"
               onClick={(e) => e.preventDefault()}
-              className="inline-flex cursor-grab items-center rounded-full border border-[#a855f7]/50 bg-[#a855f7]/10 px-4 py-2 text-[13px] font-medium text-[#F5F5F5] hover:bg-[#a855f7]/20"
+              className="inline-flex cursor-grab items-center rounded-full border border-ctp-accent/50 bg-ctp-accent/10 px-4 py-2 text-[13px] font-medium text-[#F5F5F5] hover:bg-ctp-accent/20"
             >
               Catch the Phish: check link
             </a>
             <button
               type="button"
               onClick={copy}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#29292D] px-3.5 py-2 text-[13px] text-[#C9C9D1] hover:border-[#a855f7] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#29292D] px-3.5 py-2 text-[13px] text-[#C9C9D1] hover:border-ctp-accent cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy code'}

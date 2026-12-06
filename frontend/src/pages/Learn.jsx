@@ -241,8 +241,8 @@ export default function Learn() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB] text-xs font-semibold uppercase tracking-wider mb-2">
-            <BookOpen className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text text-xs font-semibold uppercase tracking-wider mb-2">
+            <BookOpen className="w-3.5 h-3.5 text-ctp-accent-text" />
             <span>Phishing Awareness Academy</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
@@ -258,7 +258,7 @@ export default function Learn() {
           <button
             onClick={() => setQuizMode(false)}
             className={`px-4 py-1.5 rounded-full font-medium transition-all cursor-pointer ${
-              !quizMode ? 'bg-[#2563EB] text-white font-semibold shadow-sm' : 'text-[#64748B] hover:text-[#111827]'
+              !quizMode ? 'bg-ctp-accent-solid text-white font-semibold shadow-sm' : 'text-[#64748B] hover:text-[#111827]'
             }`}
           >
             10 Lesson Modules
@@ -266,7 +266,7 @@ export default function Learn() {
           <button
             onClick={() => setQuizMode(true)}
             className={`px-4 py-1.5 rounded-full font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
-              quizMode ? 'bg-[#2563EB] text-white font-semibold shadow-sm' : 'text-[#64748B] hover:text-[#111827]'
+              quizMode ? 'bg-ctp-accent-solid text-white font-semibold shadow-sm' : 'text-[#64748B] hover:text-[#111827]'
             }`}
           >
             <Award className="w-3.5 h-3.5" />
@@ -293,11 +293,11 @@ export default function Learn() {
                     onClick={() => setSelectedLesson(idx)}
                     className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#F5F9FF] border-[#2563EB] text-[#111827] shadow-sm'
+                        ? 'bg-[#F5F9FF] border-ctp-accent text-[#111827] shadow-sm'
                         : 'bg-white border-[#E2E8F0] text-[#64748B] hover:text-[#111827] hover:bg-[#F5F9FF]'
                     }`}
                   >
-                    <div className={`p-2 rounded-xl ${isSelected ? 'bg-[#DBEAFE] text-[#2563EB]' : 'bg-[#F5F9FF] text-[#64748B]'}`}>
+                    <div className={`p-2 rounded-xl ${isSelected ? 'bg-[#DBEAFE] text-ctp-accent-text' : 'bg-[#F5F9FF] text-[#64748B]'}`}>
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="truncate">
@@ -319,11 +319,11 @@ export default function Learn() {
             <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-6">
               {/* Header */}
               <div className="flex items-center gap-4 border-b border-[#E2E8F0] pb-5">
-                <div className="p-3 rounded-xl bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB]">
+                <div className="p-3 rounded-xl bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text">
                   <LessonIcon className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-mono text-[#2563EB] uppercase tracking-wider font-semibold">
+                  <span className="text-[11px] font-mono text-ctp-accent-text uppercase tracking-wider font-semibold">
                     {activeLesson.category}
                   </span>
                   <h2 className="text-xl font-bold text-[#111827]">
@@ -336,7 +336,7 @@ export default function Learn() {
               <div className="space-y-5 text-xs sm:text-sm">
                 {/* 1. What is it? */}
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-[#2563EB] font-semibold uppercase tracking-wider text-xs font-mono">
+                  <div className="flex items-center gap-2 text-ctp-accent-text font-semibold uppercase tracking-wider text-xs font-mono">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>1. What Is It?</span>
                   </div>
@@ -391,7 +391,7 @@ export default function Learn() {
             </p>
             {quizSubmitted && (
               <div className="mt-4 p-4 rounded-xl bg-[#F5F9FF] border border-[#BFDBFE] inline-block font-mono">
-                <div className="text-2xl font-bold text-[#2563EB]">
+                <div className="text-2xl font-bold text-ctp-accent-text">
                   Your Score: {calculateScore()} / {quizQuestions.length}
                 </div>
                 <div className="text-xs text-[#64748B] mt-1 font-sans">
@@ -406,7 +406,7 @@ export default function Learn() {
               const selectedOpt = quizAnswers[q.id];
               return (
                 <div key={q.id} className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-3">
-                  <div className="text-xs font-mono text-[#2563EB] font-semibold uppercase tracking-wider">
+                  <div className="text-xs font-mono text-ctp-accent-text font-semibold uppercase tracking-wider">
                     Scenario #{idx + 1}
                   </div>
                   <p className="text-xs sm:text-sm font-medium text-[#111827] bg-[#F5F9FF] p-3.5 rounded-xl border border-[#E2E8F0] font-mono break-all">
@@ -416,9 +416,9 @@ export default function Learn() {
                   <div className="space-y-2 pt-1">
                     {q.options.map((opt, optIdx) => {
                       const isChosen = selectedOpt === optIdx;
-                      let optionClasses = 'bg-white border-[#E2E8F0] text-[#64748B] hover:text-[#111827] hover:border-[#2563EB]/40 hover:bg-[#F5F9FF]';
+                      let optionClasses = 'bg-white border-[#E2E8F0] text-[#64748B] hover:text-[#111827] hover:border-ctp-accent/40 hover:bg-[#F5F9FF]';
                       if (isChosen) {
-                        optionClasses = 'bg-[#DBEAFE]/50 border-[#2563EB] text-[#111827] font-semibold';
+                        optionClasses = 'bg-[#DBEAFE]/50 border-ctp-accent text-[#111827] font-semibold';
                       }
                       if (quizSubmitted) {
                         if (opt.isCorrect) {
@@ -445,7 +445,7 @@ export default function Learn() {
 
                   {quizSubmitted && (
                     <div className="pt-2 text-xs text-[#64748B] font-mono bg-[#F5F9FF] p-3.5 rounded-xl border border-[#E2E8F0]">
-                      <strong className="text-[#2563EB]">Explanation: </strong>
+                      <strong className="text-ctp-accent-text">Explanation: </strong>
                       {q.explanation}
                     </div>
                   )}
@@ -459,7 +459,7 @@ export default function Learn() {
               <button
                 onClick={() => setQuizSubmitted(true)}
                 disabled={Object.keys(quizAnswers).length < quizQuestions.length}
-                className="px-7 py-2.5 bg-gradient-to-r from-[#2563EB] to-[#1E40AF] hover:from-[#1E40AF] hover:to-[#1D4ED8] text-white font-semibold text-xs uppercase tracking-wider rounded-full shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="px-7 py-2.5 bg-gradient-to-r from-ctp-accent-solid to-ctp-accent-solid hover:from-ctp-accent-hover hover:to-ctp-accent-hover text-white font-semibold text-xs uppercase tracking-wider rounded-full shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Submit Answers & View Grade
               </button>
@@ -469,7 +469,7 @@ export default function Learn() {
                   setQuizAnswers({});
                   setQuizSubmitted(false);
                 }}
-                className="px-6 py-2.5 bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[#111827] text-xs font-semibold uppercase tracking-wider rounded-full shadow-sm transition-all cursor-pointer"
+                className="px-6 py-2.5 bg-white border border-[#E2E8F0] hover:border-ctp-accent text-[#111827] text-xs font-semibold uppercase tracking-wider rounded-full shadow-sm transition-all cursor-pointer"
               >
                 Reset & Try Again
               </button>

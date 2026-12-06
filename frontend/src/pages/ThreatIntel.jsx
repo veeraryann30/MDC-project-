@@ -49,8 +49,8 @@ export default function ThreatIntel() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB] text-xs font-semibold uppercase tracking-wider mb-2">
-            <Shield className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-ctp-accent-text text-xs font-semibold uppercase tracking-wider mb-2">
+            <Shield className="w-3.5 h-3.5 text-ctp-accent-text" />
             <span>Adversary Signatures & Watchlists</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
@@ -71,7 +71,7 @@ export default function ThreatIntel() {
       {/* API Adapters Status Card */}
       <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
         <h3 className="text-xs font-semibold text-[#111827] font-mono uppercase tracking-wider flex items-center gap-2">
-          <Server className="w-4 h-4 text-[#2563EB]" />
+          <Server className="w-4 h-4 text-ctp-accent-text" />
           <span>Threat Intelligence Integrations</span>
         </h3>
 
@@ -87,7 +87,7 @@ export default function ThreatIntel() {
             <p className="text-[#64748B] text-[11px] leading-relaxed">
               34-feature lexical parser, Shannon entropy calculator, and Levenshtein brand distance analyzer.
             </p>
-            <div className="text-[10px] font-mono text-[#2563EB] font-semibold">Zero-Execution Static Sandbox</div>
+            <div className="text-[10px] font-mono text-ctp-accent-text font-semibold">Zero-Execution Static Sandbox</div>
           </div>
 
           {/* VirusTotal API */}
@@ -125,7 +125,7 @@ export default function ThreatIntel() {
         <button
           onClick={() => setFilter('brands')}
           className={`pb-3 font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-            filter === 'brands' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-[#64748B] hover:text-[#111827]'
+            filter === 'brands' ? 'border-ctp-accent text-ctp-accent-text' : 'border-transparent text-[#64748B] hover:text-[#111827]'
           }`}
         >
           <span>Monitored Brand Targets ({monitoredBrands.length})</span>
@@ -133,7 +133,7 @@ export default function ThreatIntel() {
         <button
           onClick={() => setFilter('tlds')}
           className={`pb-3 font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-            filter === 'tlds' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-[#64748B] hover:text-[#111827]'
+            filter === 'tlds' ? 'border-ctp-accent text-ctp-accent-text' : 'border-transparent text-[#64748B] hover:text-[#111827]'
           }`}
         >
           <span>High-Abuse TLDs ({highAbuseTLDs.length})</span>
@@ -141,7 +141,7 @@ export default function ThreatIntel() {
         <button
           onClick={() => setFilter('keywords')}
           className={`pb-3 font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-            filter === 'keywords' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-[#64748B] hover:text-[#111827]'
+            filter === 'keywords' ? 'border-ctp-accent text-ctp-accent-text' : 'border-transparent text-[#64748B] hover:text-[#111827]'
           }`}
         >
           <span>Credential Keywords ({keywordSignatures.length})</span>
@@ -152,7 +152,7 @@ export default function ThreatIntel() {
       {filter === 'brands' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {monitoredBrands.map((b, idx) => (
-            <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 hover:shadow-md transition-all space-y-2">
+            <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-ctp-accent/40 hover:shadow-md transition-all space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-[#111827] text-xs sm:text-sm">{b.name}</span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-red-50 text-[#DC2626] border border-red-200">
@@ -162,7 +162,7 @@ export default function ThreatIntel() {
               <div className="text-xs text-[#64748B]">{b.category}</div>
               <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] font-mono">
                 <span className="text-[#64748B]">Official Host:</span>
-                <span className="text-[#2563EB] font-semibold">{b.official}</span>
+                <span className="text-ctp-accent-text font-semibold">{b.official}</span>
               </div>
             </div>
           ))}
@@ -173,9 +173,9 @@ export default function ThreatIntel() {
       {filter === 'tlds' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {highAbuseTLDs.map((t, idx) => (
-            <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 hover:shadow-md transition-all space-y-2">
+            <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-ctp-accent/40 hover:shadow-md transition-all space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#2563EB] text-base font-mono">{t.tld}</span>
+                <span className="font-bold text-ctp-accent-text text-base font-mono">{t.tld}</span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-50 text-[#F59E0B] border border-amber-200">
                   {t.reputation}
                 </span>
@@ -193,7 +193,7 @@ export default function ThreatIntel() {
       {filter === 'keywords' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {keywordSignatures.map((k, idx) => (
-            <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 hover:shadow-md transition-all space-y-1.5">
+            <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-ctp-accent/40 hover:shadow-md transition-all space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-[#111827] font-mono text-xs">{k.word}</span>
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold ${

@@ -12,7 +12,7 @@ function GitHubIcon({ className = "w-3.5 h-3.5" }) {
 
 export default function LandingFooter({ setActivePage, tone = 'light' }) {
   const dark = true; // token-styled: follows the active theme
-  const hov = dark ? 'hover:text-ctp-text' : 'hover:text-[#2563EB]';
+  const hov = dark ? 'hover:text-ctp-text' : 'hover:text-ctp-text';
   const head = dark ? 'text-ctp-text' : 'text-[#111827]';
   const rule = dark ? 'border-ctp-border' : 'border-[#E2E8F0]';
   const currentYear = new Date().getFullYear();
@@ -37,8 +37,8 @@ export default function LandingFooter({ setActivePage, tone = 'light' }) {
             <p className={`${dark ? 'text-ctp-text-2' : 'text-[#64748B]'} text-xs leading-relaxed max-w-sm font-sans`}>
               Next-generation digital threat intelligence and phishing verification platform. Built with zero-execution static analysis and transparent forensic machine learning.
             </p>
-            <div className={`flex items-center gap-2.5 text-xs font-mono px-3 py-1 rounded-full w-fit border ${dark ? 'text-ctp-text-2 border-ctp-border' : 'text-[#2563EB] bg-[#F5F9FF] border-[#DBEAFE]'}`}>
-              <span className={`inline-block w-1.5 h-1.5 rounded-full ${dark ? 'bg-ctp-accent' : 'bg-[#2563EB]'}`} />
+            <div className={`flex items-center gap-2.5 text-xs font-mono px-3 py-1 rounded-full w-fit border ${dark ? 'text-ctp-text-2 border-ctp-border' : 'text-ctp-accent-text bg-[#F5F9FF] border-[#DBEAFE]'}`}>
+              <span className={`inline-block w-1.5 h-1.5 rounded-full ${dark ? 'bg-ctp-accent' : 'bg-ctp-accent-solid'}`} />
               <span className="font-semibold">DETECT · ANALYZE · PROTECT</span>
             </div>
           </div>

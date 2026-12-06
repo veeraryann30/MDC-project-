@@ -16,9 +16,9 @@ export default function QrPayloadDetails({ scanResult: r }) {
     <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 font-sans">
       <div className="flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#111827]">
-          <QrCode className="h-4 w-4 text-[#2563EB]" /> Decoded QR payload
+          <QrCode className="h-4 w-4 text-ctp-accent-text" /> Decoded QR payload
         </h3>
-        <button type="button" onClick={copy} className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1E40AF]">
+        <button type="button" onClick={copy} className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-ctp-accent-text hover:text-ctp-text-2">
           {copied ? <Check className="h-3 w-3 text-[#16A34A]" /> : <Copy className="h-3 w-3" />}
           {copied ? 'Copied' : 'Copy'}
         </button>

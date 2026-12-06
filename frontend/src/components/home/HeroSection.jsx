@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
-import HeroShield from './HeroShield';
+import HeroScanPreview from './HeroScanPreview';
 import MagneticButton from '../common/MagneticButton';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -76,7 +76,7 @@ export default function HeroSection({ onScan, onExplore }) {
         />
         <motion.div
           className="absolute right-[6%] top-[8%] h-[560px] w-[560px] rounded-full blur-[130px]"
-          style={{ y: glowY, opacity: glowOpacity, background: 'radial-gradient(closest-side, var(--ctp-accent-glow), transparent)' }}
+          style={{ y: glowY, opacity: glowOpacity, background: 'radial-gradient(closest-side, var(--ctp-accent-glow), transparent 70%)' }}
         />
       </div>
 
@@ -91,8 +91,8 @@ export default function HeroSection({ onScan, onExplore }) {
           </motion.div>
 
           <h1 className="ctp-display mt-6 text-[length:var(--ctp-text-display)]">
-            <RevealLine text="Don't Trust the Link." delay={0.1} />
-            <RevealLine text="Verify It." delay={0.38} className="text-ctp-accent-text" />
+            <RevealLine text="Don't trust the link." delay={0.1} />
+            <RevealLine text="Verify it." delay={0.38} className="ctp-verify" />
           </h1>
 
           <motion.p {...anim(0.62)} className="mt-6 max-w-xl text-[length:var(--ctp-text-body)] leading-relaxed text-ctp-text-2">
@@ -134,7 +134,7 @@ export default function HeroSection({ onScan, onExplore }) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.2, ease: EASE, delay: 0.25 }}
         >
-          <HeroShield />
+          <HeroScanPreview />
         </motion.div>
       </div>
     </section>

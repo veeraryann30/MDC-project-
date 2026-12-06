@@ -84,7 +84,7 @@ function SourceCard({ name, s, index }) {
         </div>
       )}
       {ref && (
-        <a href={ref} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] hover:underline">
+        <a href={ref} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-ctp-accent-text hover:underline">
           Full report <ExternalLink className="h-3 w-3" />
         </a>
       )}
@@ -117,13 +117,13 @@ function RedirectChain({ redirect }) {
   return (
     <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F9FF] p-4">
       <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111827]">
-        <GitBranch className="h-4 w-4 text-[#2563EB]" /> Short link redirect chain
+        <GitBranch className="h-4 w-4 text-ctp-accent-text" /> Short link redirect chain
       </h4>
       {chain.length > 0 ? (
         <ol className="mt-3 space-y-2">
           {chain.map((h, i) => (
             <li key={`${h.host}-${i}`} className="flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-mono text-[10px] text-[#2563EB] ring-1 ring-[#DBEAFE]">{i + 1}</span>
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-mono text-[10px] text-ctp-accent-text ring-1 ring-[#DBEAFE]">{i + 1}</span>
               <code className="break-all rounded bg-white px-1.5 py-0.5 text-[#111827] ring-1 ring-[#E2E8F0]">{h.host}</code>
               {h.not_contacted ? (
                 <span className="rounded border border-[#BBF7D0] bg-[#F0FDF4] px-1.5 py-0.5 text-[10px] font-semibold text-[#16A34A]">destination analysed, never contacted</span>
@@ -181,7 +181,7 @@ function DeepScan({ url }) {
   return (
     <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
       <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111827]">
-        <Radar className="h-4 w-4 text-[#2563EB]" /> Deep behavioural scan (urlscan.io)
+        <Radar className="h-4 w-4 text-ctp-accent-text" /> Deep behavioural scan (urlscan.io)
       </h4>
       {state === 'idle' || state === 'error' ? (
         <>
@@ -190,14 +190,14 @@ function DeepScan({ url }) {
             This sends the URL to urlscan.io (unlisted) and its servers will visit the page. Your device never does.
           </p>
           {state === 'error' && <p role="alert" className="mt-2 text-[12px] font-medium text-[#DC2626]">{error}</p>}
-          <button type="button" onClick={start} className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF]">
+          <button type="button" onClick={start} className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-ctp-accent-solid px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-ctp-accent-hover">
             <Radar className="h-3.5 w-3.5" /> Run deep scan
           </button>
         </>
       ) : null}
       {(state === 'submitting' || state === 'pending') && (
         <p className="mt-3 flex items-center gap-2 text-[12px] text-[#475569]" aria-live="polite">
-          <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
+          <Loader2 className="h-4 w-4 animate-spin text-ctp-accent-text" />
           {state === 'submitting' ? 'Submitting…' : 'urlscan.io is analysing the page. This usually takes 10–30 seconds.'}
         </p>
       )}
@@ -226,7 +226,7 @@ function DeepScan({ url }) {
         </div>
       )}
       {report && (state === 'pending' || state === 'done') && (
-        <a href={report} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] hover:underline">
+        <a href={report} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-ctp-accent-text hover:underline">
           Open the full urlscan.io report <ExternalLink className="h-3 w-3" />
         </a>
       )}
@@ -255,7 +255,7 @@ export default function ThreatEngineReport({ result }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 id="engine-report-title" className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wider text-[#111827]">
-            <Layers className="h-4 w-4 text-[#2563EB]" /> Unified Threat Engine
+            <Layers className="h-4 w-4 text-ctp-accent-text" /> Unified Threat Engine
           </h3>
           <p className="mt-1 max-w-xl text-[12px] text-[#64748B]">
             Machine learning, heuristics and reputation sources combined with unequal weights. An AI review agent gives an independent second opinion that can nudge the score by at most 15 points and can never lower a score that threat intelligence flagged. The AI analyst only explains the result.
@@ -309,10 +309,10 @@ export default function ThreatEngineReport({ result }) {
           ].map(([name, val, sub]) => (
             <div key={name} className="rounded-lg border border-[#E2E8F0] bg-white p-3">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="flex items-center gap-1.5 font-semibold text-[#111827]"><Cpu className="h-3.5 w-3.5 text-[#2563EB]" />{name}</span>
-                <span className="font-mono font-bold text-[#2563EB]">{val === null || val === undefined ? 'n/a' : `${val}%`}</span>
+                <span className="flex items-center gap-1.5 font-semibold text-[#111827]"><Cpu className="h-3.5 w-3.5 text-ctp-accent-text" />{name}</span>
+                <span className="font-mono font-bold text-ctp-accent-text">{val === null || val === undefined ? 'n/a' : `${val}%`}</span>
               </div>
-              <div className="mt-1.5"><Bar value={val} color="#2563EB" delay={0.2} /></div>
+              <div className="mt-1.5"><Bar value={val} color="var(--ctp-text)" delay={0.2} /></div>
               <p className="mt-1.5 text-[10.5px] text-[#94A3B8]">{val === null || val === undefined ? 'Model unavailable' : sub}</p>
             </div>
           ))}

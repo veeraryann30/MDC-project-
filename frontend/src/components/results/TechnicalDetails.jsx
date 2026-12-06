@@ -48,12 +48,12 @@ export default function TechnicalDetails({ result }) {
           <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F9FF] p-3">
               <span className="block text-[10px] text-[#64748B]">Machine learning</span>
-              <span className="text-base font-bold text-[#2563EB]">{breakdown.ml_score ?? 0}%</span>
+              <span className="text-base font-bold text-ctp-accent-text">{breakdown.ml_score ?? 0}%</span>
               <span className="mt-0.5 block text-[10px] text-[#64748B]">Random Forest + Logistic Regression</span>
             </div>
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F9FF] p-3">
               <span className="block text-[10px] text-[#64748B]">Heuristic rules</span>
-              <span className="text-base font-bold text-[#2563EB]">{breakdown.rule_score ?? 0}%</span>
+              <span className="text-base font-bold text-ctp-accent-text">{breakdown.rule_score ?? 0}%</span>
               <span className="mt-0.5 block text-[10px] text-[#64748B]">Lexical logic</span>
             </div>
           </div>
@@ -66,7 +66,7 @@ export default function TechnicalDetails({ result }) {
       <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-5">
         <h3 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#111827]">
           Findings
-          <span className="rounded-full border border-[#DBEAFE] bg-[#F5F9FF] px-2.5 py-0.5 text-[10px] font-bold text-[#2563EB]">{threats_detected.length} flagged</span>
+          <span className="rounded-full border border-[#DBEAFE] bg-[#F5F9FF] px-2.5 py-0.5 text-[10px] font-bold text-ctp-accent-text">{threats_detected.length} flagged</span>
         </h3>
 
         {threats_detected.length > 0 ? (
