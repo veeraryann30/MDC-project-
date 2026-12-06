@@ -34,6 +34,7 @@ export default function TopNavbar({
     results: { title: 'Threat Fingerprint Report', breadcrumb: 'AUDIT REPORT' },
     history: { title: 'Scan History & Multi-Channel Audit Trail', breadcrumb: 'RECORDS' },
     profile: { title: 'My Profile', breadcrumb: 'ACCOUNT' },
+    'account-link': { title: 'Account', breadcrumb: 'ACCOUNT' },
     'threat-intel': { title: 'Threat Intelligence Feeds', breadcrumb: 'INTELLIGENCE' },
     analytics: { title: 'Detection Analytics & Insights', breadcrumb: 'INSIGHTS' },
     learn: { title: 'Scam Awareness Academy & IQ Quiz', breadcrumb: 'ACADEMY' },

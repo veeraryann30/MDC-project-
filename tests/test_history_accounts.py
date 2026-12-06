@@ -5,7 +5,7 @@ and scans made while signed out are never shown to anyone. Runs offline on the t
 import unittest
 import uuid
 
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 
 from backend.app.api.endpoints import auth as auth_ep
 from backend.app.api.endpoints import history as history_ep
@@ -30,7 +30,7 @@ class TestAccountHistory(unittest.TestCase):
 
     def _signup(self, name):
         email = f"{name}-{uuid.uuid4().hex[:8]}@example.com"
-        tok = auth_ep.register(UserRegisterRequest(email=email, password="a-long-passphrase", full_name=name), self.db)
+        tok = auth_ep.register(UserRegisterRequest(email=email, password="a-long-passphrase", full_name=name), BackgroundTasks(), self.db)
         return decode_access_token(tok.access_token)
 
     def _scan(self, user):

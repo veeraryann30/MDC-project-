@@ -70,6 +70,8 @@ class User(Base):
     full_name = Column(String(255), nullable=True)
     role = Column(String(50), default="analyst")
     is_active = Column(Boolean, default=True)
+    # True once the owner has opened the link mailed to this address (or reset a password through it).
+    email_verified = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 

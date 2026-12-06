@@ -16,6 +16,7 @@ const field =
 function validate(mode, { email, password, fullName }) {
   const e = {};
   if (!EMAIL_RE.test(email.trim())) e.email = 'Enter a valid email address.';
+  if (mode === 'forgot') return e;
   if (mode === 'signup') {
     if (password.length < MIN_PASSWORD) e.password = `Use at least ${MIN_PASSWORD} characters.`;
     else if (!password.trim()) e.password = 'Password cannot be only spaces.';
@@ -77,7 +78,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
   }, [isOpen, initialMode, onClose]);
 
   const switchMode = (next) => {
-    setMode(next); setErrors({}); setFormError(''); setPassword(''); setShowPw(false);
+    setMode(next); setErrors({}); setFormError(''); setDone(''); setPassword(''); setShowPw(false);
   };
 
   const submit = async (e) => {
@@ -90,6 +91,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
 
     setLoading(true);
     try {
+      if (mode === 'forgot') {
+        // The server answers the same whether or not the address has an account.
+        const res = await api.forgotPassword(email.trim());
+        setDone(res.message);
+        return;
+      }
       const data = mode === 'login'
         ? await api.loginUser(email.trim(), password)
         : await api.registerUser(email.trim(), password, fullName.trim());
@@ -104,6 +111,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
   };
 
   const isLogin = mode === 'login';
+  const isForgot = mode === 'forgot';
   const fieldError = (msg, id) => msg && <p id={id} role="alert" className="mt-1.5 text-[12.5px] text-ctp-danger">{msg}</p>;
 
   return createPortal(
@@ -132,13 +140,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
 
             <div className="flex flex-col items-center text-center">
               <Logo size="sm" withWordmark={false} withTagline={false} tone="dark" />
-              <h2 id="auth-title" className="ctp-display mt-4 text-2xl">{isLogin ? 'Welcome back' : 'Create your account'}</h2>
+              <h2 id="auth-title" className="ctp-display mt-4 text-2xl">{isForgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your account'}</h2>
               <p className="mt-1.5 text-[13.5px] text-ctp-text-2">
-                {isLogin ? 'Log in to see your scan history and saved reports.' : 'Sign up to keep your scan history and report links you got wrong.'}
+                {isForgot ? 'Enter your email and we will send you a link to choose a new password.' : isLogin ? 'Log in to see your scan history and saved reports.' : 'Sign up to keep your scan history and report links you got wrong.'}
               </p>
             </div>
 
-            <div role="tablist" aria-label="Log in or sign up" className="mt-6 grid grid-cols-2 rounded-xl border border-ctp-border bg-ctp-bg p-1 text-[13.5px] font-medium">
+            {!isForgot && <div role="tablist" aria-label="Log in or sign up" className="mt-6 grid grid-cols-2 rounded-xl border border-ctp-border bg-ctp-bg p-1 text-[13.5px] font-medium">
               {[['login', 'Log in'], ['signup', 'Sign up']].map(([id, label]) => (
                 <button
                   key={id} type="button" role="tab" aria-selected={mode === id}
@@ -148,10 +156,10 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
                   {label}
                 </button>
               ))}
-            </div>
+            </div>}
 
             <form onSubmit={submit} noValidate className="mt-5 space-y-4">
-              {!isLogin && (
+              {!isLogin && !isForgot && (
                 <div>
                   <label htmlFor="auth-name" className="mb-1.5 block text-[13px] font-medium text-ctp-text-2">Name <span className="text-ctp-text-muted">(optional)</span></label>
                   <div className="relative">
@@ -171,7 +179,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
                 {fieldError(errors.email, 'auth-email-err')}
               </div>
 
-              <div>
+              {!isForgot && <div>
                 <label htmlFor="auth-password" className="mb-1.5 block text-[13px] font-medium text-ctp-text-2">Password</label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ctp-text-muted" />
@@ -186,8 +194,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
                   </button>
                 </div>
                 {fieldError(errors.password, 'auth-pw-err')}
+                {isLogin && (
+                  <div className="mt-2 text-right">
+                    <button type="button" onClick={() => switchMode('forgot')} className="cursor-pointer text-[12.5px] font-medium text-ctp-accent-text hover:underline">Forgot password?</button>
+                  </div>
+                )}
                 {!isLogin && !errors.password && <p className="mt-1.5 text-[12px] text-ctp-text-muted">Longer is stronger. A short phrase of several words works well.</p>}
-              </div>
+              </div>}
 
               <div aria-live="polite">
                 {formError && (
@@ -203,14 +216,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               </div>
 
               <button type="submit" disabled={loading || !!done} className="ctp-btn ctp-btn-primary h-11 w-full rounded-xl text-sm">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : isLogin ? 'Log in' : 'Create account'}
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : isForgot ? 'Send reset link' : isLogin ? 'Log in' : 'Create account'}
               </button>
             </form>
 
             <p className="mt-5 text-center text-[13px] text-ctp-text-muted">
-              {isLogin ? 'New here? ' : 'Already have an account? '}
-              <button type="button" onClick={() => switchMode(isLogin ? 'signup' : 'login')} className="cursor-pointer font-medium text-ctp-accent-text hover:underline">
-                {isLogin ? 'Create an account' : 'Log in'}
+              {isForgot ? 'Remembered it? ' : isLogin ? 'New here? ' : 'Already have an account? '}
+              <button type="button" onClick={() => switchMode(isForgot ? 'login' : isLogin ? 'signup' : 'login')} className="cursor-pointer font-medium text-ctp-accent-text hover:underline">
+                {isForgot ? 'Back to log in' : isLogin ? 'Create an account' : 'Log in'}
               </button>
             </p>
             <p className="mt-3 text-center text-[11.5px] leading-relaxed text-ctp-text-muted">

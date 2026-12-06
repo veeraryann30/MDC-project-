@@ -92,6 +92,9 @@ export default function Profile({ setActivePage }) {
   const [pwMsg, setPwMsg] = useState(null);
   const [pwBusy, setPwBusy] = useState(false);
 
+  const [verifyMsg, setVerifyMsg] = useState(null);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+
   const [delPw, setDelPw] = useState('');
   const [delMsg, setDelMsg] = useState(null);
   const [delBusy, setDelBusy] = useState(false);
@@ -151,7 +154,7 @@ export default function Profile({ setActivePage }) {
       const data = await api.changeEmail(newEmail.trim(), emailPw);
       updateUser(data.user);
       setNewEmail(''); setEmailPw('');
-      setEmailMsg({ kind: 'ok', text: `Email changed. Use ${data.user.email} to log in from now on.` });
+      setEmailMsg({ kind: 'ok', text: `Email changed. Use ${data.user.email} to log in from now on. We sent a link to confirm it.` });
     } catch (err) {
       setEmailMsg({ kind: 'err', text: err.message || 'Could not change your email.' });
     } finally { setEmailBusy(false); }
@@ -189,8 +192,18 @@ export default function Profile({ setActivePage }) {
     }
   };
 
-  const total = counts ? counts.urls + counts.scams : null;
+  const resendVerification = async () => {
+    setVerifyMsg(null);
+    setVerifyBusy(true);
+    try {
+      const res = await api.resendVerification();
+      setVerifyMsg({ kind: 'ok', text: res.message });
+    } catch (err) {
+      setVerifyMsg({ kind: 'err', text: err.message || 'Could not send the email.' });
+    } finally { setVerifyBusy(false); }
+  };
 
+  const total = counts ? counts.urls + counts.scams : null;
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-ctp-border bg-ctp-surface p-5 sm:p-6">
@@ -201,8 +214,18 @@ export default function Profile({ setActivePage }) {
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-ctp-text-2">
             <span className="inline-flex items-center gap-1 rounded-full border border-ctp-border px-2.5 py-0.5"><ShieldCheck className="h-3 w-3" aria-hidden="true" />{user.role === 'admin' ? 'Administrator' : 'Analyst'}</span>
             <span>Member since {formatDate(user.created_at)}</span>
+            {user.email_verified ? (
+              <span className="inline-flex items-center gap-1 text-ctp-safe"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Email confirmed</span>
+            ) : (
+              <span className="inline-flex items-center gap-2 text-ctp-warn">
+                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />Email not confirmed
+                <button type="button" onClick={resendVerification} disabled={verifyBusy} className="cursor-pointer font-medium text-ctp-accent-text underline-offset-2 hover:underline disabled:opacity-60">
+                  {verifyBusy ? 'Sending…' : 'Send confirmation link'}
+                </button>
+              </span>
+            )}
           </div>
-        </div>
+          <Message state={verifyMsg} />        </div>
         <button type="button" onClick={() => { logout(); setActivePage?.('home'); }} className="ctp-btn ctp-btn-ghost h-10 border border-ctp-border px-4 text-sm cursor-pointer">
           <LogOut className="h-4 w-4" aria-hidden="true" />Log out
         </button>

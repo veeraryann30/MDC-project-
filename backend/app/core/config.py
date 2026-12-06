@@ -92,8 +92,19 @@ class Settings:
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
     )
 
-    # Upload / payload limits
-    MAX_UPLOAD_BYTES: int = int(os.getenv("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
+    # Outgoing email (password reset and email confirmation). Gmail: turn on 2-Step Verification, then create
+    # an "App password" (Google Account -> Security -> App passwords) and use it here, never the account password.
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USER: str = _secret("SMTP_USER")
+    SMTP_PASSWORD: str = "".join(_secret("SMTP_PASSWORD").split())  # Google shows app passwords in groups with spaces
+    SMTP_FROM: str = os.getenv("SMTP_FROM", "").strip() or _secret("SMTP_USER")
+    # Public address of the website, used to build the links in those emails.
+    APP_BASE_URL: str = (
+        os.getenv("APP_BASE_URL", "").strip() or (CORS_ORIGINS[0] if CORS_ORIGINS else "http://localhost:5173")
+    ).rstrip("/")
+
+    # Upload / payload limits    MAX_UPLOAD_BYTES: int = int(os.getenv("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
 
     # Simple per-IP rate limit for expensive POST endpoints (requests per minute)
     RATE_LIMIT_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))

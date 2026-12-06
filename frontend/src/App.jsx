@@ -17,6 +17,7 @@ const Scanner = lazy(() => import('./pages/Scanner'));
 const Results = lazy(() => import('./pages/Results'));
 const History = lazy(() => import('./pages/History'));
 const Profile = lazy(() => import('./pages/Profile'));
+const AccountLink = lazy(() => import('./pages/AccountLink'));
 const ThreatIntel = lazy(() => import('./pages/ThreatIntel'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const Learn = lazy(() => import('./pages/Learn'));
@@ -35,10 +36,22 @@ const PageFallback = () => (
 
 import { api } from './services/api';
 
+// Links in password-reset and email-confirmation messages arrive as /?reset_token=... or /?verify_token=...
+function readMailLink() {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const reset = params.get('reset_token');
+  const verify = params.get('verify_token');
+  if (reset) return { kind: 'reset', token: reset };
+  if (verify) return { kind: 'verify', token: verify };
+  return null;
+}
+
 export default function App() {
+  const [mailLink] = useState(readMailLink);
   const [activePage, setActivePage] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (readMailLink()) return 'account-link';
+    if (typeof window !== 'undefined') {      const hash = window.location.hash.replace('#', '').toLowerCase();
       if (hash === 'about' || hash === 'about-the-project') return 'about';
       if ([
         'scanner', 'bulk-scanner', 'qr-scanner', 'qr', 'investment-scanner',
@@ -78,6 +91,11 @@ export default function App() {
     // Not persisted here: the saved preference is only written when the user chooses a theme,
     // so the system preference keeps applying until then.
   }, [theme]);
+
+  // Keep the one-time code out of the address bar, history and any referrer once it has been read.
+  useEffect(() => {
+    if (mailLink) window.history.replaceState(null, '', `${window.location.pathname}#account-link`);
+  }, [mailLink]);
 
   // Synchronize browser history and hash navigation
   useEffect(() => {
@@ -270,6 +288,8 @@ export default function App() {
         return <History setActivePage={navigateToPage} setScanResult={setScanResult} />;
       case 'profile':
         return <Profile setActivePage={navigateToPage} />;
+      case 'account-link':
+        return <AccountLink link={mailLink} setActivePage={navigateToPage} />;
       case 'threat-intel':
         return <ThreatIntel />;
       case 'analytics':

@@ -73,6 +73,7 @@ class UserResponse(BaseModel):
     full_name: Optional[str] = None
     role: str = "analyst"
     is_active: bool = True
+    email_verified: bool = False
     created_at: datetime
 
 
@@ -149,3 +150,29 @@ class DeleteAccountRequest(BaseModel):
     @classmethod
     def _pw(cls, v: str) -> str:
         return _current_password(v)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., example="you@example.com")
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        v = (v or "").strip().lower()
+        if not v or len(v) > 254:
+            raise ValueError("Enter your email address.")
+        return v
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., max_length=2048)
+    new_password: str = Field(..., example="a-new-long-passphrase")
+
+    @field_validator("new_password")
+    @classmethod
+    def _new(cls, v: str) -> str:
+        return _check_new_password(v)
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(..., max_length=2048)

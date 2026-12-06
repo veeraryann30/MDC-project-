@@ -184,6 +184,22 @@ export const api = {
     this.setToken('');
   },
 
+  forgotPassword(email) {
+    return request('/auth/forgot-password', { method: 'POST', json: { email } });
+  },
+
+  resetPassword(token, newPassword) {
+    return request('/auth/reset-password', { method: 'POST', json: { token, new_password: newPassword } });
+  },
+
+  verifyEmail(token) {
+    return request('/auth/verify-email', { method: 'POST', json: { token } });
+  },
+
+  resendVerification() {
+    return request('/auth/resend-verification', { method: 'POST', auth: true });
+  },
+
   updateProfile(fullName) {
     return request('/auth/update-profile', { method: 'POST', json: { full_name: fullName }, auth: true });
   },

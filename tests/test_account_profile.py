@@ -2,7 +2,7 @@
 import unittest
 import uuid
 
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 from pydantic import ValidationError
 
 from backend.app.api.endpoints import auth as auth_ep
@@ -25,7 +25,7 @@ class TestProfile(unittest.TestCase):
         self.db = SessionLocal()
         self.addCleanup(self.db.close)
         self.email = f"user-{uuid.uuid4().hex[:8]}@example.com"
-        tok = auth_ep.register(UserRegisterRequest(email=self.email, password=PASSWORD, full_name="Old Name"), self.db)
+        tok = auth_ep.register(UserRegisterRequest(email=self.email, password=PASSWORD, full_name="Old Name"), BackgroundTasks(), self.db)
         self.token = decode_access_token(tok.access_token)
 
     def _login(self, email, password):
@@ -55,16 +55,16 @@ class TestProfile(unittest.TestCase):
     def test_change_email_needs_password_and_must_be_free(self):
         new_email = f"new-{uuid.uuid4().hex[:8]}@example.com"
         with self.assertRaises(HTTPException) as ctx:
-            auth_ep.change_email(ChangeEmailRequest(new_email=new_email, current_password="wrong-password-1"), self.db, self.token)
+            auth_ep.change_email(ChangeEmailRequest(new_email=new_email, current_password="wrong-password-1"), BackgroundTasks(), self.db, self.token)
         self.assertEqual(ctx.exception.status_code, 403)
 
         other = f"other-{uuid.uuid4().hex[:8]}@example.com"
-        auth_ep.register(UserRegisterRequest(email=other, password=PASSWORD), self.db)
+        auth_ep.register(UserRegisterRequest(email=other, password=PASSWORD), BackgroundTasks(), self.db)
         with self.assertRaises(HTTPException) as ctx:
-            auth_ep.change_email(ChangeEmailRequest(new_email=other, current_password=PASSWORD), self.db, self.token)
+            auth_ep.change_email(ChangeEmailRequest(new_email=other, current_password=PASSWORD), BackgroundTasks(), self.db, self.token)
         self.assertEqual(ctx.exception.status_code, 400)
 
-        res = auth_ep.change_email(ChangeEmailRequest(new_email=new_email.upper(), current_password=PASSWORD), self.db, self.token)
+        res = auth_ep.change_email(ChangeEmailRequest(new_email=new_email.upper(), current_password=PASSWORD), BackgroundTasks(), self.db, self.token)
         self.assertEqual(res.user.email, new_email)                       # stored lower-case
         self.assertEqual(decode_access_token(res.access_token)["email"], new_email)
         self.assertEqual(self._login(new_email, PASSWORD).user.id, res.user.id)
