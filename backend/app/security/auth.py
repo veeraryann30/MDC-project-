@@ -134,28 +134,15 @@ def get_current_user_optional(credentials: Optional[HTTPAuthorizationCredentials
     if not credentials:
         return None
     try:
-        payload = decode_access_token(credentials.credentials)
+        return decode_access_token(credentials.credentials)
     except HTTPException:
         return None
-    # Single-purpose tokens (password reset, email confirmation) are never valid as a login.
-    return None if payload.get("purpose") else payload
 
 def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_bearer)) -> Dict[str, Any]:
     """Requires a valid bearer token; returns the decoded payload."""
     if not credentials:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required.")
-    payload = decode_access_token(credentials.credentials)
-    if payload.get("purpose"):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token.")
-    return payload
-
-
-def user_id_from(payload: Optional[Dict[str, Any]]) -> Optional[int]:
-    """The account id (`sub`) in a decoded token, or None when signed out / malformed."""
-    try:
-        return int(payload["sub"]) if payload and "sub" in payload else None
-    except (TypeError, ValueError):
-        return None
+    return decode_access_token(credentials.credentials)
 
 
 def require_admin(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:

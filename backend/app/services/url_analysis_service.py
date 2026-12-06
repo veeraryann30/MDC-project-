@@ -89,7 +89,7 @@ class UrlAnalysisService:
         external: bool = True,
         persist: bool = True,
         is_qr: bool = False,
-        user_id: Optional[int] = None,
+        device_id: Optional[str] = None,
         _depth: int = 0,
     ) -> Dict[str, Any]:
         extracted = extract_features(raw_url)
@@ -208,7 +208,7 @@ class UrlAnalysisService:
                 threat_intel_score=report["intel_score"], detected_threats=all_threats, features=features,
                 detection_method=("QR Code OpenCV + " if is_qr else "") + "ML (RF + LR) + Rules + Threat Intel",
                 verdict=verdict, scan_type="QR" if is_qr else "URL", engine_report=report, created_at=created_at,
-                user_id=user_id,
+                device_id=device_id,
             )
             db.add(rec)
             db.commit()

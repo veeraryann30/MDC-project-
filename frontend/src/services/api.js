@@ -24,6 +24,24 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * There are no accounts: each browser makes itself a random id once and sends it with every request, and the
+ * server keeps History per id. Clearing the browser's data (or using another device) starts a fresh history.
+ */
+function deviceId() {
+  try {
+    let id = localStorage.getItem('catch_the_phish_device') || '';
+    if (!/^[A-Za-z0-9_-]{22,64}$/.test(id)) {
+      const bytes = crypto.getRandomValues(new Uint8Array(24));
+      id = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      localStorage.setItem('catch_the_phish_device', id);
+    }
+    return id;
+  } catch {
+    return ''; // storage blocked: requests still work, History just stays empty
+  }
+}
+
 function authHeaders() {
   const token = localStorage.getItem('catch_the_phish_token') || '';
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -37,6 +55,8 @@ async function request(path, { method = 'GET', json, body, auth = false, timeout
   if (!API_BASE_URL) throw new ApiError(NOT_CONFIGURED_MESSAGE);
 
   const headers = {};
+  const device = deviceId();
+  if (device) headers['X-Device-Id'] = device;
   if (json !== undefined) headers['Content-Type'] = 'application/json';
   if (auth) Object.assign(headers, authHeaders());
 
@@ -77,12 +97,12 @@ const SCAN_TIMEOUT = 60000; // generous: a sleeping free-tier backend needs time
 export const api = {
   // ==================== URL SCANNING & HISTORY ====================
   scanUrl(url) {
-    return request('/scan', { method: 'POST', json: { url }, auth: true, timeout: SCAN_TIMEOUT });
+    return request('/scan', { method: 'POST', json: { url }, timeout: SCAN_TIMEOUT });
   },
 
   /** Up to 25 links at once. Returns { total, succeeded, failed, items[] }. */
   scanBulk(urls) {
-    return request('/scan/bulk', { method: 'POST', json: { urls }, auth: true, timeout: 120000 });
+    return request('/scan/bulk', { method: 'POST', json: { urls }, timeout: 120000 });
   },
 
   /** label: 'phishing' (report) or 'safe' (false positive) for a scan the backend returned an id for. */
@@ -96,11 +116,11 @@ export const api = {
     if (classification) params.append('classification', classification);
     params.append('limit', limit);
     params.append('offset', offset);
-    return request(`/history?${params.toString()}`, { auth: true });
+    return request(`/history?${params.toString()}`);
   },
 
   getHistoryItem(id) {
-    return request(`/history/${id}`, { auth: true });
+    return request(`/history/${id}`);
   },
 
   deleteHistoryItem(id) {
@@ -184,47 +204,6 @@ export const api = {
     this.setToken('');
   },
 
-  forgotPassword(email) {
-    return request('/auth/forgot-password', { method: 'POST', json: { email } });
-  },
-
-  resetPassword(token, newPassword) {
-    return request('/auth/reset-password', { method: 'POST', json: { token, new_password: newPassword } });
-  },
-
-  verifyEmail(token) {
-    return request('/auth/verify-email', { method: 'POST', json: { token } });
-  },
-
-  resendVerification() {
-    return request('/auth/resend-verification', { method: 'POST', auth: true });
-  },
-
-  updateProfile(fullName) {
-    return request('/auth/update-profile', { method: 'POST', json: { full_name: fullName }, auth: true });
-  },
-
-  /** Needs the current password. The server returns a fresh token because the old one carries the old email. */
-  async changeEmail(newEmail, currentPassword) {
-    const data = await request('/auth/change-email', {
-      method: 'POST', json: { new_email: newEmail, current_password: currentPassword }, auth: true,
-    });
-    this.setToken(data.access_token);
-    return data;
-  },
-
-  changePassword(currentPassword, newPassword) {
-    return request('/auth/change-password', {
-      method: 'POST', json: { current_password: currentPassword, new_password: newPassword }, auth: true,
-    });
-  },
-
-  /** Permanently deletes the account and everything saved under it, then signs this device out. */
-  async deleteAccount(password) {
-    const data = await request('/auth/delete-account', { method: 'POST', json: { password }, auth: true });
-    this.setToken('');
-    return data;
-  },
   // ==================== MULTI-CHANNEL SCAM DETECTION ====================
   scanJob(text, companyName = '', claimedSalary = '') {
     return request('/scam/job', {

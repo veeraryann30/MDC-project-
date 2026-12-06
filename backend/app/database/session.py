@@ -34,11 +34,8 @@ def ensure_schema_upgrades():
     from sqlalchemy import inspect, text
 
     wanted = {
-        "users": [("email_verified", "BOOLEAN DEFAULT FALSE")],
-        "scan_records": [
-            ("verdict", "VARCHAR(20)"), ("scan_type", "VARCHAR(10)"), ("engine_report", "JSON"),
-            ("user_id", "INTEGER"),
-        ],
+        "scan_records": [("verdict", "VARCHAR(20)"), ("scan_type", "VARCHAR(10)"), ("engine_report", "JSON"), ("device_id", "VARCHAR(64)")],
+        "scam_analysis_records": [("device_id", "VARCHAR(64)")],
     }
     insp = inspect(engine)
     with engine.begin() as conn:

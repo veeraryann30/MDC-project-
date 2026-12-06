@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, CheckCircle2, Shield, ArrowRight } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
-import AuthButtons from '../common/AuthButtons';
 import { api } from '../../services/api';
 
 export default function TopNavbar({ 
@@ -33,8 +32,6 @@ export default function TopNavbar({
     'phish-trace': { title: 'Attacker Infrastructure & Geolocation Intelligence', breadcrumb: 'PHISH TRACE' },
     results: { title: 'Threat Fingerprint Report', breadcrumb: 'AUDIT REPORT' },
     history: { title: 'Scan History & Multi-Channel Audit Trail', breadcrumb: 'RECORDS' },
-    profile: { title: 'My Profile', breadcrumb: 'ACCOUNT' },
-    'account-link': { title: 'Account', breadcrumb: 'ACCOUNT' },
     'threat-intel': { title: 'Threat Intelligence Feeds', breadcrumb: 'INTELLIGENCE' },
     analytics: { title: 'Detection Analytics & Insights', breadcrumb: 'INSIGHTS' },
     learn: { title: 'Scam Awareness Academy & IQ Quiz', breadcrumb: 'ACADEMY' },
@@ -94,7 +91,6 @@ export default function TopNavbar({
 
         {/* On phones the theme toggle lives in the sidebar; dropping it here leaves room for the title and account buttons. */}
         {toggleTheme && <span className="hidden sm:inline-flex"><ThemeToggle theme={theme} toggleTheme={toggleTheme} size={34} /></span>}
-        <AuthButtons compact />
       </div>
     </header>
   );

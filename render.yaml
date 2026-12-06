@@ -30,12 +30,6 @@ services:
         sync: false
       - key: IPINFO_API_KEY
         sync: false
-      - key: SMTP_USER
-        sync: false   # Gmail address that sends the password-reset / confirmation emails
-      - key: SMTP_PASSWORD
-        sync: false   # a Gmail App Password (Google Account -> Security -> App passwords), not the account password
-      - key: APP_BASE_URL
-        sync: false   # your Vercel address, e.g. https://catch-the-phish-app.vercel.app (used in email links)
       - key: URLHAUS_AUTH_KEY
         sync: false
       - key: URLSCAN_API_KEY

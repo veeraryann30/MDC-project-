@@ -1,7 +1,7 @@
 """
 Scan History Endpoints for Catch the Phish
-A signed-in user sees, opens, deletes and clears only their own scans, on any device they log in from.
-Scans made while signed out are not stored against anyone and never appear here.
+There are no accounts: History belongs to the browser that made the scans (its X-Device-Id). A device lists,
+opens, deletes and clears only its own scans. A request without a valid device id sees an empty history.
 """
 
 from typing import Optional
@@ -12,16 +12,9 @@ from sqlalchemy import desc
 from backend.app.database.session import get_db
 from backend.app.database.models import ScanRecord
 from backend.app.schemas.history import HistoryResponse, HistoryItem
-from backend.app.security.auth import get_current_user, user_id_from
+from backend.app.security.device import get_device_id
 
 router = APIRouter()
-
-
-def _owner_id(user: dict) -> int:
-    uid = user_id_from(user)
-    if uid is None:
-        raise HTTPException(status_code=401, detail="Authentication required.")
-    return uid
 
 
 @router.get("/history", response_model=HistoryResponse)
@@ -31,9 +24,12 @@ def get_history(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    device_id: Optional[str] = Depends(get_device_id),
 ):
-    query = db.query(ScanRecord).filter(ScanRecord.user_id == _owner_id(user))
+    if not device_id:
+        return HistoryResponse(total=0, items=[])
+
+    query = db.query(ScanRecord).filter(ScanRecord.device_id == device_id)
 
     if search:
         s = f"%{search.strip().lower()}%"
@@ -70,33 +66,33 @@ def get_history(
     return HistoryResponse(total=total, items=items)
 
 
-def _own_record(db: Session, record_id: int, user: dict) -> ScanRecord:
-    """The record if it belongs to this user; otherwise 404, so other people's ids are never confirmed."""
-    record = (
-        db.query(ScanRecord)
-        .filter(ScanRecord.id == record_id, ScanRecord.user_id == _owner_id(user))
-        .first()
-    )
+def _own_record(db: Session, record_id: int, device_id: Optional[str]) -> ScanRecord:
+    """The record if it belongs to this device; otherwise 404, so other devices' ids are never confirmed."""
+    record = None
+    if device_id:
+        record = db.query(ScanRecord).filter(ScanRecord.id == record_id, ScanRecord.device_id == device_id).first()
     if not record:
         raise HTTPException(status_code=404, detail="Scan record not found")
     return record
 
 
 @router.get("/history/{record_id}")
-def get_history_detail(record_id: int, db: Session = Depends(get_db), user: dict = Depends(get_current_user)):
-    return _own_record(db, record_id, user)
+def get_history_detail(record_id: int, db: Session = Depends(get_db), device_id: Optional[str] = Depends(get_device_id)):
+    return _own_record(db, record_id, device_id)
 
 
 @router.delete("/history/{record_id}")
-def delete_history_item(record_id: int, db: Session = Depends(get_db), user: dict = Depends(get_current_user)):
-    record = _own_record(db, record_id, user)
+def delete_history_item(record_id: int, db: Session = Depends(get_db), device_id: Optional[str] = Depends(get_device_id)):
+    record = _own_record(db, record_id, device_id)
     db.delete(record)
     db.commit()
     return {"status": "success", "message": f"Scan record {record_id} deleted"}
 
 
 @router.delete("/history")
-def clear_all_history(db: Session = Depends(get_db), user: dict = Depends(get_current_user)):
-    deleted_count = db.query(ScanRecord).filter(ScanRecord.user_id == _owner_id(user)).delete(synchronize_session=False)
+def clear_all_history(db: Session = Depends(get_db), device_id: Optional[str] = Depends(get_device_id)):
+    if not device_id:
+        return {"status": "success", "message": "Cleared 0 scan records"}
+    deleted_count = db.query(ScanRecord).filter(ScanRecord.device_id == device_id).delete(synchronize_session=False)
     db.commit()
     return {"status": "success", "message": f"Cleared {deleted_count} scan records"}

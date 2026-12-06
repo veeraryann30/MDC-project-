@@ -11,7 +11,7 @@ from sqlalchemy import desc
 
 from backend.app.database.session import get_db
 from backend.app.database.models import ScamAnalysisRecord
-from backend.app.security.auth import get_current_user_optional, get_current_user
+from backend.app.security.device import get_device_id
 from backend.app.schemas.scam import (
     JobScanRequest, JobScanResponse,
     InvestmentScanRequest, InvestmentScanResponse,
@@ -23,39 +23,20 @@ from backend.app.services.investment_scam_service import InvestmentScamService
 router = APIRouter(prefix="/scam", tags=["Scam Detection Engines"])
 
 
-def _can_access(rec, token_payload: Optional[dict]) -> bool:
-    """A record is readable only by its owner. Anonymous (owner-less) records are not shown to anyone."""
-    uid = _extract_user_id(token_payload)
-    return uid is not None and rec.user_id == uid
-
-
-def _can_modify(rec, token_payload: dict) -> bool:
-    if token_payload.get("role") == "admin":
-        return True
-    uid = _extract_user_id(token_payload)
-    return uid is not None and rec.user_id == uid
-
-
-def _extract_user_id(token_payload: Optional[dict]) -> Optional[int]:
-    if token_payload and "sub" in token_payload:
-        try:
-            return int(token_payload["sub"])
-        except ValueError:
-            return None
-    return None
-
+def _can_access(rec, device_id: Optional[str]) -> bool:
+    """A record is readable only by the device that made it."""
+    return bool(device_id) and rec.device_id == device_id
 
 @router.post("/job", response_model=JobScanResponse)
 def scan_job_offer(
     payload: JobScanRequest,
     db: Session = Depends(get_db),
-    user_payload: Optional[dict] = Depends(get_current_user_optional)
+    device_id: Optional[str] = Depends(get_device_id)
 ):
     result = JobScamService.analyze(payload.text, payload.company_name or "", payload.claimed_salary or "")
-    user_id = _extract_user_id(user_payload)
 
     record = ScamAnalysisRecord(
-        user_id=user_id,
+        device_id=device_id,
         analysis_type="JOB",
         content_snippet=payload.text[:250],
         risk_score=result["risk_score"],
@@ -82,13 +63,12 @@ def scan_job_offer(
 def scan_investment_proposal(
     payload: InvestmentScanRequest,
     db: Session = Depends(get_db),
-    user_payload: Optional[dict] = Depends(get_current_user_optional)
+    device_id: Optional[str] = Depends(get_device_id)
 ):
     result = InvestmentScamService.analyze(payload.text)
-    user_id = _extract_user_id(user_payload)
 
     record = ScamAnalysisRecord(
-        user_id=user_id,
+        device_id=device_id,
         analysis_type="INVESTMENT",
         content_snippet=payload.text[:250],
         risk_score=result["risk_score"],
@@ -119,12 +99,12 @@ def get_scam_history(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    user_payload: dict = Depends(get_current_user)
+    device_id: Optional[str] = Depends(get_device_id)
 ):
     query = db.query(ScamAnalysisRecord)
 
-    # History belongs to the signed-in user: their own records only, on any device.
-    query = query.filter(ScamAnalysisRecord.user_id == _extract_user_id(user_payload))
+    # History belongs to the browser that made the scans: its own records only.
+    query = query.filter(ScamAnalysisRecord.device_id == device_id) if device_id else query.filter(ScamAnalysisRecord.id < 0)
 
     if search.strip():
         s = f"%{search.strip()}%"
@@ -146,7 +126,6 @@ def get_scam_history(
     for r in records:
         items.append({
             "id": r.id,
-            "user_id": r.user_id,
             "analysis_type": r.analysis_type,
             "content_snippet": r.content_snippet,
             "risk_score": r.risk_score,
@@ -168,14 +147,13 @@ def get_scam_history(
 def get_scam_history_item(
     record_id: int,
     db: Session = Depends(get_db),
-    user_payload: dict = Depends(get_current_user)
+    device_id: Optional[str] = Depends(get_device_id)
 ):
     rec = db.query(ScamAnalysisRecord).filter(ScamAnalysisRecord.id == record_id).first()
-    if not rec or not _can_access(rec, user_payload):
+    if not rec or not _can_access(rec, device_id):
         raise HTTPException(status_code=404, detail="Analysis record not found.")
     return {
         "id": rec.id,
-        "user_id": rec.user_id,
         "analysis_type": rec.analysis_type,
         "content_snippet": rec.content_snippet,
         "risk_score": rec.risk_score,
@@ -195,10 +173,10 @@ def get_scam_history_item(
 def delete_scam_history_item(
     record_id: int,
     db: Session = Depends(get_db),
-    user_payload: dict = Depends(get_current_user)
+    device_id: Optional[str] = Depends(get_device_id)
 ):
     rec = db.query(ScamAnalysisRecord).filter(ScamAnalysisRecord.id == record_id).first()
-    if not rec or not _can_modify(rec, user_payload):
+    if not rec or not _can_access(rec, device_id):
         raise HTTPException(status_code=404, detail="Analysis record not found.")
     db.delete(rec)
     db.commit()
@@ -208,13 +186,11 @@ def delete_scam_history_item(
 @router.delete("/history")
 def clear_scam_history(
     db: Session = Depends(get_db),
-    user_payload: dict = Depends(get_current_user)
+    device_id: Optional[str] = Depends(get_device_id)
 ):
-    # Clears only the caller's own records (never anyone else's, admins included).
-    user_id = _extract_user_id(user_payload)
-    if user_id is None:
-        raise HTTPException(status_code=403, detail="Not allowed.")
-    query = db.query(ScamAnalysisRecord).filter(ScamAnalysisRecord.user_id == user_id)
-    deleted = query.delete(synchronize_session=False)
+    # Clears only this device's own records.
+    if not device_id:
+        return {"status": "success", "message": "0 scam analysis records cleared."}
+    deleted = db.query(ScamAnalysisRecord).filter(ScamAnalysisRecord.device_id == device_id).delete(synchronize_session=False)
     db.commit()
     return {"status": "success", "message": f"{deleted} scam analysis records cleared."}

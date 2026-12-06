@@ -306,7 +306,7 @@ class QRScannerService:
         return False, "", None
 
     @classmethod
-    def analyze_qr_file(cls, file_name: str, file_bytes: bytes, db: Session, user_id: Optional[int] = None) -> Dict[str, Any]:
+    def analyze_qr_file(cls, file_name: str, file_bytes: bytes, db: Session, device_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Complete end-to-end QR Code Scam Detection pipeline.
         """
@@ -440,7 +440,7 @@ class QRScannerService:
             # Unified engine: ML (RF + LR), rules, VirusTotal / URLhaus / urlscan.io lookups,
             # short-link expansion (shortener only), explanation. The destination is never opened.
             try:
-                r = UrlAnalysisService.analyze(norm_url, db, external=True, persist=True, is_qr=True, user_id=user_id)
+                r = UrlAnalysisService.analyze(norm_url, db, external=True, persist=True, is_qr=True, device_id=device_id)
                 domain = r["domain"]
                 final_score = r["risk_score"]
                 verdict = r["verdict"]
@@ -462,7 +462,7 @@ class QRScannerService:
                 actions.append("This QR code and its destination were never opened by the scanner.")
 
                 scam_record = ScamAnalysisRecord(
-                    user_id=user_id,
+                    device_id=device_id,
                     analysis_type="QR",
                     content_snippet=f"[QR File: {file_name}] -> {norm_url}"[:250],
                     risk_score=final_score,
@@ -605,7 +605,7 @@ class QRScannerService:
 
         # Persist text scam record
         scam_record = ScamAnalysisRecord(
-            user_id=user_id,
+            device_id=device_id,
             analysis_type="QR",
             content_snippet=f"[QR Text File: {file_name}] -> {primary_content}"[:250],
             risk_score=risk_score,

@@ -17,8 +17,8 @@ class ScanRecord(Base):
     features = Column(JSON, nullable=False, default=dict)
     detection_method = Column(String(100), default="ML + Rule Heuristics + Threat Intel")
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
-    # Owner (users.id). NULL for scans made while signed out; those never appear in anyone's History.
-    user_id = Column(Integer, nullable=True, index=True)
+    # Which browser made the scan (the random X-Device-Id it sends). History shows a device only its own rows.
+    device_id = Column(String(64), nullable=True, index=True)
     # Unified engine output (nullable: rows written before the engine upgrade have none)
     verdict = Column(String(20), nullable=True, index=True)   # SAFE | SUSPICIOUS | DANGEROUS | UNVERIFIED
     scan_type = Column(String(10), nullable=True, default="URL")  # URL | QR
@@ -70,8 +70,6 @@ class User(Base):
     full_name = Column(String(255), nullable=True)
     role = Column(String(50), default="analyst")
     is_active = Column(Boolean, default=True)
-    # True once the owner has opened the link mailed to this address (or reset a password through it).
-    email_verified = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
@@ -92,6 +90,7 @@ class ScamAnalysisRecord(Base):
     recommended_actions = Column(JSON, nullable=False, default=list)
     metadata_info = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    device_id = Column(String(64), nullable=True, index=True)
 
 
 class AcademyProgress(Base):
