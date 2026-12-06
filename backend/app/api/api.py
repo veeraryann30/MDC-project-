@@ -6,7 +6,6 @@ from backend.app.api.endpoints import (
     ml_stats,
     origin,
     phish_trace,
-    auth,
     scam,
     academy,
     feedback,
@@ -14,9 +13,6 @@ from backend.app.api.endpoints import (
 )
 
 api_router = APIRouter()
-
-# Authentication & User Management
-api_router.include_router(auth.router)
 
 # URL & Infrastructure Scanning (Module 1 - Preserved & Upgraded)
 api_router.include_router(scan.router, tags=["Scanner"])

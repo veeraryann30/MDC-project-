@@ -14,13 +14,12 @@ if BASE_DIR not in sys.path:
 
 from backend.app.core.config import settings
 from backend.app.database.session import engine, Base, SessionLocal, ensure_schema_upgrades
-from backend.app.database.models import ScanRecord, PhishTraceRecord, User, ScamAnalysisRecord, AcademyProgress, FeedbackRecord
+from backend.app.database.models import ScanRecord, PhishTraceRecord, ScamAnalysisRecord, AcademyProgress, FeedbackRecord
 from backend.app.api.api import api_router
 from ml.features.extractor import extract_features
 from backend.app.services.rule_engine import RuleEngineService
 from backend.app.services.ml_service import MLService
 from backend.app.services.scorer import ScorerService
-from backend.app.security.auth import hash_password
 from backend.app.security.rate_limit import RateLimitMiddleware
 from backend.app.services.job_scam_service import JobScamService
 from backend.app.services.investment_scam_service import InvestmentScamService
@@ -241,18 +240,6 @@ def seed_demo_data_if_empty():
             db.commit()
             print(f"[*] Seeded {len(demo_traces)} sample infrastructure traces successfully.")
 
-        # Seed default demonstration security analyst user
-        if db.query(User).count() == 0:
-            demo_user = User(
-                email="analyst@catchthephish.io",
-                hashed_password=hash_password("CyberGuard2026!"),
-                full_name="SOC Lead Analyst",
-                role="admin",
-                is_active=True
-            )
-            db.add(demo_user)
-            db.commit()
-            print("[*] Seeded default SOC Analyst account: analyst@catchthephish.io")
 
         # Seed multi-channel demonstration scam analyses
         if db.query(ScamAnalysisRecord).count() == 0:

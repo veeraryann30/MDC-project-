@@ -66,7 +66,6 @@ c:/veer cyber security project/
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── endpoints/
-│   │   │   │   ├── auth.py           # /api/auth (Register, Login, Me with JWT)
 │   │   │   │   ├── scan.py           # /api/scan (Preserved URL Scanner)
 │   │   │   │   ├── scam.py           # /api/scam (Job, Investment)
 │   │   │   │   ├── academy.py        # /api/academy (Curriculum & interactive Quiz)

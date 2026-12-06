@@ -174,36 +174,6 @@ export const api = {
     return authHeaders();
   },
 
-  async registerUser(email, password, fullName = '') {
-    const data = await request('/auth/register', {
-      method: 'POST',
-      json: { email, password, full_name: fullName },
-    });
-    this.setToken(data.access_token);
-    return data;
-  },
-
-  async loginUser(email, password) {
-    const data = await request('/auth/login', { method: 'POST', json: { email, password } });
-    this.setToken(data.access_token);
-    return data;
-  },
-
-  /** Returns the signed-in user, or null when signed out / the session is no longer valid. */
-  async getCurrentUser() {
-    if (!this.getToken()) return null;
-    try {
-      return await request('/auth/me', { auth: true });
-    } catch (err) {
-      if (err.status === 401 || err.status === 404) this.setToken('');
-      return null;
-    }
-  },
-
-  logoutUser() {
-    this.setToken('');
-  },
-
   // ==================== MULTI-CHANNEL SCAM DETECTION ====================
   scanJob(text, companyName = '', claimedSalary = '') {
     return request('/scam/job', {
