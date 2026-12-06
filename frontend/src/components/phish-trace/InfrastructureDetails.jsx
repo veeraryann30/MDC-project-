@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatDate } from '../../lib/serverTime';
 import { 
   Server, Shield, Lock, Clock, Calendar, CheckCircle2, 
   AlertTriangle, ChevronDown, ChevronUp, Layers, Cpu, Globe, Key 
@@ -242,9 +243,9 @@ export default function InfrastructureDetails({ dns, ssl, registration, network 
               <div className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#E2E8F0] space-y-1 md:col-span-3">
                 <span className="text-[10px] text-[#64748B] uppercase font-semibold">Registration Lifecycle Events</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[#64748B] pt-1">
-                  <div>Created: <strong className="text-[#111827]">{regData.created_date ? new Date(regData.created_date).toLocaleDateString() : 'Unavailable'}</strong></div>
-                  <div>Last Changed: <strong className="text-[#111827]">{regData.updated_date ? new Date(regData.updated_date).toLocaleDateString() : 'Unavailable'}</strong></div>
-                  <div>Expires: <strong className="text-[#111827]">{regData.expires_date ? new Date(regData.expires_date).toLocaleDateString() : 'Unavailable'}</strong></div>
+                  <div>Created: <strong className="text-[#111827]">{formatDate(regData.created_date, 'Unavailable')}</strong></div>
+                  <div>Last Changed: <strong className="text-[#111827]">{formatDate(regData.updated_date, 'Unavailable')}</strong></div>
+                  <div>Expires: <strong className="text-[#111827]">{formatDate(regData.expires_date, 'Unavailable')}</strong></div>
                 </div>
               </div>
             </div>

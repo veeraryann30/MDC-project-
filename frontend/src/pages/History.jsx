@@ -6,7 +6,7 @@ import {
   MessageSquare, Briefcase, TrendingUp, Mail, Dna, Download, FileJson
 } from 'lucide-react';
 import { api } from '../services/api';
-import { formatDateTime, parseServerDate } from '../lib/serverTime';
+import { formatDateTime } from '../lib/serverTime';
 import ScamResultCard from '../components/common/ScamResultCard';
 
 export default function History({ setActivePage, setScanResult }) {
@@ -100,7 +100,7 @@ export default function History({ setActivePage, setScanResult }) {
           threat_intel_score: fullRecord.threat_intel_score,
           classification: fullRecord.classification,
           classification_label: fullRecord.classification,
-          summary_explanation: `Historical scan performed on ${(parseServerDate(fullRecord.created_at) || new Date()).toLocaleString()}`
+          summary_explanation: `Historical scan performed on ${formatDateTime(fullRecord.created_at, 'an unknown date')}`
         },
         threats_detected: fullRecord.detected_threats || [],
         safe_indicators: [],
