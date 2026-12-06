@@ -2,8 +2,10 @@ import React, { useMemo, useRef, useState } from 'react';
 import { AlertCircle, Download, FileUp, ArrowRight, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { classifyResult } from '../../lib/verdict';
+import { validateUrlInput } from '../../lib/validateUrl';
 
 const MAX_LINKS = 25;
+const INVALID_NOTE = 'Not a valid web address.';
 const MAX_FILE_BYTES = 256 * 1024;
 
 const VERDICT = {
@@ -13,13 +15,18 @@ const VERDICT = {
   unverified: { label: 'Unverified', color: 'var(--ctp-text-2)' },
 };
 
-/** Splits pasted / uploaded text into unique link-looking tokens (must contain a dot). */
-export function extractLinks(text) {
+/**
+ * Splits pasted / uploaded text into unique tokens.
+ * By default only link-looking tokens (containing a dot) are kept, which suits uploaded files with
+ * headers and other columns. With keepInvalid, every token is kept so typed junk can be shown as Invalid.
+ */
+export function extractLinks(text, { keepInvalid = false } = {}) {
   const seen = new Set();
   const out = [];
   for (const raw of String(text || '').split(/[\s,;]+/)) {
     const token = raw.replace(/^["'<(\[]+|["'>)\],.]+$/g, '');
-    if (!token || !/[^\s/]+\.[^\s/]+/.test(token) || token.length > 2048 || seen.has(token)) continue;
+    if (!token || token.length > 2048 || seen.has(token)) continue;
+    if (!keepInvalid && !/[^\s/]+\.[^\s/]+/.test(token)) continue;
     seen.add(token);
     out.push(token);
   }
@@ -40,7 +47,7 @@ export function buildCsv(items, scannedAt = new Date()) {
     return [
       it.url,
       it.domain || '',
-      key ? VERDICT[key].label : 'Not checked',
+      key ? VERDICT[key].label : it.invalid ? 'Invalid' : 'Not checked',
       it.ok ? Math.round(it.risk_score) : '',
       (it.top_reasons || []).join('; '),
       it.error || '',
@@ -75,7 +82,9 @@ export default function BulkScanner() {
   const [results, setResults] = useState(null);
   const fileRef = useRef(null);
 
-  const links = useMemo(() => extractLinks(text), [text]);
+  const tokens = useMemo(() => extractLinks(text, { keepInvalid: true }), [text]);
+  const links = useMemo(() => tokens.filter((t) => !validateUrlInput(t)), [tokens]);
+  const invalidLinks = useMemo(() => tokens.filter((t) => validateUrlInput(t)), [tokens]);
   const overLimit = links.length > MAX_LINKS;
 
   const handleFile = async (e) => {
@@ -102,7 +111,7 @@ export default function BulkScanner() {
   };
 
   const handleScan = async () => {
-    if (links.length === 0) {
+    if (tokens.length === 0) {
       setError('Paste at least one link, one per line.');
       return;
     }
@@ -110,9 +119,12 @@ export default function BulkScanner() {
     setNotice('');
     setLoading(true);
     try {
-      const data = await api.scanBulk(links.slice(0, MAX_LINKS));
+      const invalidItems = invalidLinks.map((url) => ({ url, ok: false, invalid: true, error: INVALID_NOTE }));
+      const data = links.length
+        ? await api.scanBulk(links.slice(0, MAX_LINKS))
+        : { total: 0, succeeded: 0, failed: 0, items: [] };
       const sorted = [...data.items].sort((a, b) => (b.ok ? b.risk_score : -1) - (a.ok ? a.risk_score : -1));
-      setResults({ ...data, items: sorted });
+      setResults({ ...data, items: [...sorted, ...invalidItems] });
     } catch (err) {
       setError(err.message || 'The bulk check failed. Please try again.');
     } finally {
@@ -123,11 +135,11 @@ export default function BulkScanner() {
   const counts = results
     ? results.items.reduce(
         (acc, it) => {
-          const k = it.ok ? classifyResult(it) : 'failed';
+          const k = it.ok ? classifyResult(it) : it.invalid ? 'invalid' : 'failed';
           acc[k] = (acc[k] || 0) + 1;
           return acc;
         },
-        { danger: 0, suspicious: 0, unverified: 0, safe: 0, failed: 0 }
+        { danger: 0, suspicious: 0, unverified: 0, safe: 0, failed: 0, invalid: 0 }
       )
     : null;
 
@@ -176,13 +188,17 @@ export default function BulkScanner() {
         )}
 
         <span className={`ml-auto text-[13px] tabular-nums ${overLimit ? 'text-ctp-warn' : 'text-ctp-text-muted'}`} aria-live="polite">
-          {links.length === 0
+          {tokens.length === 0
             ? 'No links yet'
-            : overLimit
-              ? `${links.length} links found. Only the first ${MAX_LINKS} will be checked`
-              : `${links.length} link${links.length === 1 ? '' : 's'} ready`}
+            : [
+                links.length > 0 &&
+                  (overLimit
+                    ? `${links.length} links found. Only the first ${MAX_LINKS} will be checked`
+                    : `${links.length} link${links.length === 1 ? '' : 's'} ready`),
+                invalidLinks.length > 0 && `${invalidLinks.length} invalid`,
+              ].filter(Boolean).join(' · ')}
         </span>
-        <button type="button" onClick={handleScan} disabled={loading || links.length === 0} className="ctp-btn ctp-btn-primary h-11 rounded-xl px-5 text-sm">
+        <button type="button" onClick={handleScan} disabled={loading || tokens.length === 0} className="ctp-btn ctp-btn-primary h-11 rounded-xl px-5 text-sm">
           {loading ? 'Checking' : 'Check all'}
           {!loading && <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />}
         </button>
@@ -210,6 +226,12 @@ export default function BulkScanner() {
                   {n} {VERDICT[k].label.toLowerCase()}
                 </li>
               ))}
+              {counts.invalid > 0 && (
+                <li className="flex items-center gap-1.5 rounded-full border border-ctp-border px-3 py-1 text-ctp-text-muted">
+                  <AlertCircle className="h-3 w-3" aria-hidden="true" />
+                  {counts.invalid} invalid
+                </li>
+              )}
               {counts.failed > 0 && (
                 <li className="rounded-full border border-ctp-border px-3 py-1 text-ctp-text-muted">{counts.failed} not checked</li>
               )}
@@ -249,6 +271,11 @@ export default function BulkScanner() {
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium" style={{ color: v.color }}>
                             <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: v.color }} />
                             {v.label}
+                          </span>
+                        ) : it.invalid ? (
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-ctp-warn">
+                            <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            Invalid
                           </span>
                         ) : (
                           <span className="text-ctp-text-muted">Not checked</span>
