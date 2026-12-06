@@ -36,6 +36,33 @@ const PageFallback = () => (
 
 import { api } from './services/api';
 
+// The pages people open most often. Their code is fetched in the background once the app is idle,
+// so clicking one doesn't wait on the network. (Vite shares the module with the lazy() imports above.)
+// Heavy pages (maps, graphs) are left out so the first load stays light.
+const PRELOAD_PAGES = [
+  () => import('./pages/Dashboard'),
+  () => import('./pages/Scanner'),
+  () => import('./pages/Results'),
+  () => import('./pages/History'),
+  () => import('./pages/Settings'),
+];
+
+function preloadPages() {
+  const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
+  if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return () => {};
+  let cancelled = false;
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  const cancelIdle = window.cancelIdleCallback || clearTimeout;
+  let i = 0;
+  let handle;
+  const next = () => {
+    if (cancelled || i >= PRELOAD_PAGES.length) return;
+    PRELOAD_PAGES[i++]().catch(() => {}).finally(() => { handle = idle(next); });
+  };
+  handle = idle(next);
+  return () => { cancelled = true; cancelIdle(handle); };
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -80,6 +107,8 @@ export default function App() {
     // Not persisted here: the saved preference is only written when the user chooses a theme,
     // so the system preference keeps applying until then.
   }, [theme]);
+
+  useEffect(() => preloadPages(), []);
 
   // Synchronize browser history and hash navigation
   useEffect(() => {
