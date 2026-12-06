@@ -80,3 +80,72 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+
+def _check_new_password(v: str) -> str:
+    if len(v) < MIN_PASSWORD:
+        raise ValueError(f"Password must be at least {MIN_PASSWORD} characters.")
+    if len(v) > MAX_PASSWORD:
+        raise ValueError(f"Password must be at most {MAX_PASSWORD} characters.")
+    if not v.strip():
+        raise ValueError("Password cannot be only spaces.")
+    return v
+
+
+def _current_password(v: str) -> str:
+    if not v or len(v) > MAX_PASSWORD:
+        raise ValueError("Enter your current password.")
+    return v
+
+
+class UpdateProfileRequest(BaseModel):
+    full_name: Optional[str] = Field(None, example="Veer Aryan")
+
+    @field_validator("full_name")
+    @classmethod
+    def _name(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = re.sub(r"[\x00-\x1f\x7f]", "", v).strip()
+        if len(v) > 80:
+            raise ValueError("Name must be at most 80 characters.")
+        return v or None
+
+
+class ChangeEmailRequest(BaseModel):
+    new_email: str = Field(..., example="new@example.com")
+    current_password: str = Field(..., example="a-long-passphrase")
+
+    @field_validator("new_email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return _clean_email(v)
+
+    @field_validator("current_password")
+    @classmethod
+    def _pw(cls, v: str) -> str:
+        return _current_password(v)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., example="a-long-passphrase")
+    new_password: str = Field(..., example="a-new-long-passphrase")
+
+    @field_validator("current_password")
+    @classmethod
+    def _current(cls, v: str) -> str:
+        return _current_password(v)
+
+    @field_validator("new_password")
+    @classmethod
+    def _new(cls, v: str) -> str:
+        return _check_new_password(v)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(..., example="a-long-passphrase")
+
+    @field_validator("password")
+    @classmethod
+    def _pw(cls, v: str) -> str:
+        return _current_password(v)

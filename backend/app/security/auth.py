@@ -145,6 +145,14 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
     return decode_access_token(credentials.credentials)
 
 
+def user_id_from(payload: Optional[Dict[str, Any]]) -> Optional[int]:
+    """The account id (`sub`) in a decoded token, or None when signed out / malformed."""
+    try:
+        return int(payload["sub"]) if payload and "sub" in payload else None
+    except (TypeError, ValueError):
+        return None
+
+
 def require_admin(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
     """Requires an authenticated user whose token carries the admin role."""
     if user.get("role") != "admin":

@@ -77,12 +77,12 @@ const SCAN_TIMEOUT = 60000; // generous: a sleeping free-tier backend needs time
 export const api = {
   // ==================== URL SCANNING & HISTORY ====================
   scanUrl(url) {
-    return request('/scan', { method: 'POST', json: { url }, timeout: SCAN_TIMEOUT });
+    return request('/scan', { method: 'POST', json: { url }, auth: true, timeout: SCAN_TIMEOUT });
   },
 
   /** Up to 25 links at once. Returns { total, succeeded, failed, items[] }. */
   scanBulk(urls) {
-    return request('/scan/bulk', { method: 'POST', json: { urls }, timeout: 120000 });
+    return request('/scan/bulk', { method: 'POST', json: { urls }, auth: true, timeout: 120000 });
   },
 
   /** label: 'phishing' (report) or 'safe' (false positive) for a scan the backend returned an id for. */
@@ -96,11 +96,11 @@ export const api = {
     if (classification) params.append('classification', classification);
     params.append('limit', limit);
     params.append('offset', offset);
-    return request(`/history?${params.toString()}`);
+    return request(`/history?${params.toString()}`, { auth: true });
   },
 
   getHistoryItem(id) {
-    return request(`/history/${id}`);
+    return request(`/history/${id}`, { auth: true });
   },
 
   deleteHistoryItem(id) {
@@ -184,6 +184,31 @@ export const api = {
     this.setToken('');
   },
 
+  updateProfile(fullName) {
+    return request('/auth/update-profile', { method: 'POST', json: { full_name: fullName }, auth: true });
+  },
+
+  /** Needs the current password. The server returns a fresh token because the old one carries the old email. */
+  async changeEmail(newEmail, currentPassword) {
+    const data = await request('/auth/change-email', {
+      method: 'POST', json: { new_email: newEmail, current_password: currentPassword }, auth: true,
+    });
+    this.setToken(data.access_token);
+    return data;
+  },
+
+  changePassword(currentPassword, newPassword) {
+    return request('/auth/change-password', {
+      method: 'POST', json: { current_password: currentPassword, new_password: newPassword }, auth: true,
+    });
+  },
+
+  /** Permanently deletes the account and everything saved under it, then signs this device out. */
+  async deleteAccount(password) {
+    const data = await request('/auth/delete-account', { method: 'POST', json: { password }, auth: true });
+    this.setToken('');
+    return data;
+  },
   // ==================== MULTI-CHANNEL SCAM DETECTION ====================
   scanJob(text, companyName = '', claimedSalary = '') {
     return request('/scam/job', {

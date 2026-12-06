@@ -16,6 +16,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Scanner = lazy(() => import('./pages/Scanner'));
 const Results = lazy(() => import('./pages/Results'));
 const History = lazy(() => import('./pages/History'));
+const Profile = lazy(() => import('./pages/Profile'));
 const ThreatIntel = lazy(() => import('./pages/ThreatIntel'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const Learn = lazy(() => import('./pages/Learn'));
@@ -42,7 +43,7 @@ export default function App() {
       if ([
         'scanner', 'bulk-scanner', 'qr-scanner', 'qr', 'investment-scanner',
         'phish-trace', 'dashboard', 'history', 
-        'threat-intel', 'analytics', 'learn', 'settings', 'results'
+        'threat-intel', 'analytics', 'learn', 'settings', 'results', 'profile'
       ].includes(hash)) {
         return hash;
       }
@@ -267,6 +268,8 @@ export default function App() {
         return <Results result={scanResult} setActivePage={navigateToPage} />;
       case 'history':
         return <History setActivePage={navigateToPage} setScanResult={setScanResult} />;
+      case 'profile':
+        return <Profile setActivePage={navigateToPage} />;
       case 'threat-intel':
         return <ThreatIntel />;
       case 'analytics':

@@ -8,10 +8,12 @@ import base64
 import asyncio
 import logging
 from datetime import datetime
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
+from backend.app.security.auth import get_current_user_optional, user_id_from
 
 from backend.app.database.session import get_db
 from backend.app.database.models import ScanRecord
@@ -32,13 +34,13 @@ from backend.app.services.url_validation import check_url
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-def _analyze_url(raw_url: str, db: Session, external: bool = True) -> ScanResponse:
+def _analyze_url(raw_url: str, db: Session, external: bool = True, user_id: Optional[int] = None) -> ScanResponse:
     """
     Runs the unified detection pipeline for one URL and persists it. Raises on failure (caller rolls back).
     The URL is never fetched; reputation lookups, short-link expansion and the AI explanation are
     described in url_analysis_service.
     """
-    r = UrlAnalysisService.analyze(raw_url, db, external=external, persist=True)
+    r = UrlAnalysisService.analyze(raw_url, db, external=external, persist=True, user_id=user_id)
     return ScanResponse(
         id=r["id"],
         url=raw_url,
@@ -61,9 +63,9 @@ def _analyze_url(raw_url: str, db: Session, external: bool = True) -> ScanRespon
     )
 
 @router.post("/scan", response_model=ScanResponse)
-def scan_url(payload: ScanRequest, db: Session = Depends(get_db)):
+def scan_url(payload: ScanRequest, db: Session = Depends(get_db), user: Optional[dict] = Depends(get_current_user_optional)):
     try:
-        return _analyze_url(payload.url.strip(), db)
+        return _analyze_url(payload.url.strip(), db, user_id=user_id_from(user))
     except Exception:
         logger.exception("URL scan failed")
         db.rollback()
@@ -74,8 +76,9 @@ def scan_url(payload: ScanRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/scan/bulk", response_model=BulkScanResponse)
-def scan_bulk(payload: BulkScanRequest, db: Session = Depends(get_db)):
+def scan_bulk(payload: BulkScanRequest, db: Session = Depends(get_db), user: Optional[dict] = Depends(get_current_user_optional)):
     """Analyzes up to BULK_MAX_URLS links in one request. One bad link never fails the batch."""
+    owner_id = user_id_from(user)
     items = []
     for raw_url in payload.urls:
         valid, message = check_url(raw_url)
@@ -83,7 +86,7 @@ def scan_bulk(payload: BulkScanRequest, db: Session = Depends(get_db)):
             items.append(BulkScanItem(url=raw_url, ok=False, error=message))
             continue
         try:
-            result = _analyze_url(raw_url, db, external=False)
+            result = _analyze_url(raw_url, db, external=False, user_id=owner_id)
             items.append(BulkScanItem(
                 url=raw_url,
                 ok=True,
@@ -104,7 +107,8 @@ def scan_bulk(payload: BulkScanRequest, db: Session = Depends(get_db)):
 @router.post("/qr", response_model=QRScanResponse)
 async def scan_qr_file(
     file: UploadFile = File(...),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user: Optional[dict] = Depends(get_current_user_optional),
 ):
     """
     Decodes QR code from an uploaded image (PNG, JPG, JPEG) or PDF document.
@@ -127,7 +131,8 @@ async def scan_qr_file(
         result = QRScannerService.analyze_qr_file(
             file_name=filename,
             file_bytes=contents,
-            db=db
+            db=db,
+            user_id=user_id_from(user),
         )
         return result
     except HTTPException:
@@ -144,7 +149,8 @@ async def scan_qr_file(
 @router.post("/qr/json", response_model=QRScanResponse)
 def scan_qr_json(
     payload: QRJsonRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user: Optional[dict] = Depends(get_current_user_optional),
 ):
     """
     Base64 payload support for QR Code detection.
@@ -159,7 +165,8 @@ def scan_qr_json(
         result = QRScannerService.analyze_qr_file(
             file_name=payload.filename,
             file_bytes=file_bytes,
-            db=db
+            db=db,
+            user_id=user_id_from(user),
         )
         return result
     except HTTPException:

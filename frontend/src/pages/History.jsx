@@ -3,13 +3,15 @@ import {
   History as HistoryIcon, Search, Trash2, Filter, Eye, AlertCircle, 
   ShieldCheck, AlertTriangle, ShieldAlert, RefreshCw, X, ArrowUpDown, 
   ChevronLeft, ChevronRight, CheckCircle2, XCircle, ArrowRight,
-  MessageSquare, Briefcase, TrendingUp, Mail, Dna, Download, FileJson
+  MessageSquare, Briefcase, TrendingUp, Mail, Dna, Download, FileJson, LogIn, UserPlus, Smartphone
 } from 'lucide-react';
 import { api } from '../services/api';
 import { formatDateTime } from '../lib/serverTime';
 import ScamResultCard from '../components/common/ScamResultCard';
+import { useAuth } from '../lib/AuthContext';
 
 export default function History({ setActivePage, setScanResult }) {
+  const { user, loading: authLoading, openAuth } = useAuth();
   const [activeTab, setActiveTab] = useState('MULTI_CHANNEL'); // 'MULTI_CHANNEL' | 'URL_SCANS'
   const [historyItems, setHistoryItems] = useState([]);
   const [scamItems, setScamItems] = useState([]);
@@ -22,6 +24,14 @@ export default function History({ setActivePage, setScanResult }) {
   const [selectedRecord, setSelectedRecord] = useState(null);
 
   const fetchHistory = async () => {
+    // History belongs to an account: nothing is requested (or shown) while signed out.
+    if (!user) {
+      setScamItems([]);
+      setHistoryItems([]);
+      setTotal(0);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const offset = (currentPage - 1) * pageSize;
@@ -43,7 +53,7 @@ export default function History({ setActivePage, setScanResult }) {
 
   useEffect(() => {
     fetchHistory();
-  }, [activeTab, filterClass, currentPage]);
+  }, [activeTab, filterClass, currentPage, user?.id]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -173,6 +183,31 @@ export default function History({ setActivePage, setScanResult }) {
 
   const totalPages = Math.ceil(total / pageSize) || 1;
 
+  if (!authLoading && !user) {
+    return (
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 sm:py-24 font-sans text-center">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#2563EB]">
+          <HistoryIcon className="w-6 h-6" aria-hidden="true" />
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">Log in to see your history</h1>
+        <p className="mt-3 text-sm text-[#64748B] leading-relaxed">
+          Scans you run while logged in are saved to your account, so you can review, reopen and delete them from any phone or computer. Scans made while logged out are not saved.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => openAuth('login')} className="ctp-btn ctp-btn-primary h-11 px-6 text-sm cursor-pointer">
+            <LogIn className="w-4 h-4" aria-hidden="true" />Log in
+          </button>
+          <button type="button" onClick={() => openAuth('signup')} className="ctp-btn ctp-btn-ghost h-11 px-6 text-sm border border-[#E2E8F0] cursor-pointer">
+            <UserPlus className="w-4 h-4" aria-hidden="true" />Sign up
+          </button>
+        </div>
+        <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-[#64748B]">
+          <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />Same account, same history, on every device.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 select-none font-sans">
       {/* Header */}
@@ -186,7 +221,7 @@ export default function History({ setActivePage, setScanResult }) {
             Recent Activity
           </h1>
           <p className="text-xs sm:text-sm text-[#64748B] mt-1">
-            Real-time log of inspected payloads across your organization.
+            Your scans, saved to your account and available on every device you log in from.
           </p>
         </div>
 
