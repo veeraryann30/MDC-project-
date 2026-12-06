@@ -6,6 +6,7 @@ and scan activity trends across both URL scans and Multi-Channel Scam analyses.
 
 from collections import Counter
 from datetime import datetime
+from typing import Optional
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -13,30 +14,41 @@ from sqlalchemy import func
 from backend.app.database.session import get_db
 from backend.app.database.models import ScanRecord, ScamAnalysisRecord
 from backend.app.schemas.history import DashboardStats
+from backend.app.security.device import get_device_id
 
 router = APIRouter()
 
 
+def _owned(db: Session, device_id: Optional[str]):
+    """Query helpers limited to this device's own records. No device id means no rows (never other people's)."""
+    dev = device_id or "-"  # real ids are 22+ chars, so "-" matches nothing
+    return (
+        lambda *cols: db.query(*cols).filter(ScanRecord.device_id == dev),
+        lambda *cols: db.query(*cols).filter(ScamAnalysisRecord.device_id == dev),
+    )
+
+
 @router.get("/dashboard/stats", response_model=DashboardStats)
-def get_dashboard_stats(db: Session = Depends(get_db)):
+def get_dashboard_stats(db: Session = Depends(get_db), device_id: Optional[str] = Depends(get_device_id)):
+    scans, scam = _owned(db, device_id)
     # 1. URL Scan metrics
-    url_total = db.query(func.count(ScanRecord.id)).scalar() or 0
-    url_safe = db.query(func.count(ScanRecord.id)).filter(ScanRecord.classification == "SAFE").scalar() or 0
-    url_susp = db.query(func.count(ScanRecord.id)).filter(ScanRecord.classification == "SUSPICIOUS").scalar() or 0
-    url_phish = db.query(func.count(ScanRecord.id)).filter(ScanRecord.classification == "PHISHING").scalar() or 0
-    url_unverified = db.query(func.count(ScanRecord.id)).filter(ScanRecord.classification == "UNVERIFIED").scalar() or 0
+    url_total = scans(func.count(ScanRecord.id)).scalar() or 0
+    url_safe = scans(func.count(ScanRecord.id)).filter(ScanRecord.classification == "SAFE").scalar() or 0
+    url_susp = scans(func.count(ScanRecord.id)).filter(ScanRecord.classification == "SUSPICIOUS").scalar() or 0
+    url_phish = scans(func.count(ScanRecord.id)).filter(ScanRecord.classification == "PHISHING").scalar() or 0
+    url_unverified = scans(func.count(ScanRecord.id)).filter(ScanRecord.classification == "UNVERIFIED").scalar() or 0
 
     # 2. Multi-channel scam analysis metrics
-    scam_total = db.query(func.count(ScamAnalysisRecord.id)).scalar() or 0
-    msg_count = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "MESSAGE").scalar() or 0
-    job_count = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "JOB").scalar() or 0
-    inv_count = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "INVESTMENT").scalar() or 0
-    email_count = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "EMAIL").scalar() or 0
+    scam_total = scam(func.count(ScamAnalysisRecord.id)).scalar() or 0
+    msg_count = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "MESSAGE").scalar() or 0
+    job_count = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "JOB").scalar() or 0
+    inv_count = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "INVESTMENT").scalar() or 0
+    email_count = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "EMAIL").scalar() or 0
 
-    scam_low = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "LOW").scalar() or 0
-    scam_mod = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "MODERATE").scalar() or 0
-    scam_high = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "HIGH").scalar() or 0
-    scam_crit = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "CRITICAL").scalar() or 0
+    scam_low = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "LOW").scalar() or 0
+    scam_mod = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "MODERATE").scalar() or 0
+    scam_high = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "HIGH").scalar() or 0
+    scam_crit = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.risk_tier == "CRITICAL").scalar() or 0
 
     # Flagged scams count
     scams_identified = url_phish + scam_high + scam_crit
@@ -48,15 +60,15 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
     phishing_combined = url_phish + scam_high + scam_crit
 
     # Average score computation
-    url_avg_score = db.query(func.avg(ScanRecord.risk_score)).scalar() or 0.0
-    scam_avg_score = db.query(func.avg(ScamAnalysisRecord.risk_score)).scalar() or 0.0
+    url_avg_score = scans(func.avg(ScanRecord.risk_score)).scalar() or 0.0
+    scam_avg_score = scam(func.avg(ScamAnalysisRecord.risk_score)).scalar() or 0.0
     if total_analyses > 0:
         overall_avg = round(((float(url_avg_score) * url_total) + (float(scam_avg_score) * scam_total)) / total_analyses, 1)
     else:
         overall_avg = 0.0
 
     # Indicator aggregation across URL scans
-    all_url_scans = db.query(ScanRecord.detected_threats).all()
+    all_url_scans = scans(ScanRecord.detected_threats).all()
     indicator_counts = Counter()
     for row in all_url_scans:
         threats = row[0]
@@ -66,7 +78,7 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
                 indicator_counts[title] += 1
 
     # Indicators from multi-channel scams
-    all_scam_records = db.query(ScamAnalysisRecord.detected_indicators, ScamAnalysisRecord.scam_category).all()
+    all_scam_records = scam(ScamAnalysisRecord.detected_indicators, ScamAnalysisRecord.scam_category).all()
     scam_category_counts = Counter()
     for ind_list, cat in all_scam_records:
         if cat:
@@ -102,8 +114,8 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
     ]
 
     # Recent combined activity (latest 15 across both tables)
-    recent_url_records = db.query(ScanRecord).order_by(ScanRecord.created_at.desc()).limit(10).all()
-    recent_scam_records = db.query(ScamAnalysisRecord).order_by(ScamAnalysisRecord.created_at.desc()).limit(10).all()
+    recent_url_records = scans(ScanRecord).order_by(ScanRecord.created_at.desc()).limit(10).all()
+    recent_scam_records = scam(ScamAnalysisRecord).order_by(ScamAnalysisRecord.created_at.desc()).limit(10).all()
 
     combined_recent = []
     for r in recent_url_records:
@@ -163,9 +175,10 @@ _LEGACY_TO_VERDICT = {"SAFE": "SAFE", "SUSPICIOUS": "SUSPICIOUS", "PHISHING": "D
 
 
 @router.get("/dashboard/security")
-def get_security_overview(db: Session = Depends(get_db)):
-    """Real counts from stored scans: URL vs QR volume, verdict distribution, 14-day trend, per-source detections."""
-    rows = db.query(
+def get_security_overview(db: Session = Depends(get_db), device_id: Optional[str] = Depends(get_device_id)):
+    scans, scam = _owned(db, device_id)
+    """This device's real counts from stored scans: URL vs QR volume, verdict distribution, 14-day trend, per-source detections."""
+    rows = scans(
         ScanRecord.verdict, ScanRecord.classification, ScanRecord.scan_type,
         ScanRecord.detection_method, ScanRecord.created_at,
     ).all()
@@ -191,7 +204,7 @@ def get_security_overview(db: Session = Depends(get_db)):
                 slot["suspicious"] += 1
 
     # QR scans of non-URL payloads (text, Wi-Fi) leave no ScanRecord, so count QR scans from their own log.
-    qr_total = db.query(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "QR").scalar() or 0
+    qr_total = scam(func.count(ScamAnalysisRecord.id)).filter(ScamAnalysisRecord.analysis_type == "QR").scalar() or 0
 
     from datetime import timedelta
     today = datetime.utcnow().date()
@@ -200,7 +213,7 @@ def get_security_overview(db: Session = Depends(get_db)):
         d = (today - timedelta(days=i)).strftime("%Y-%m-%d")
         trend.append(timeline.get(d, {"date": d, "scans": 0, "dangerous": 0, "suspicious": 0}))
 
-    recent_rows = db.query(ScanRecord).order_by(ScanRecord.created_at.desc()).limit(10).all()
+    recent_rows = scans(ScanRecord).order_by(ScanRecord.created_at.desc()).limit(10).all()
     recent = [{
         "id": r.id,
         "type": "QR" if (r.scan_type == "QR" or str(r.detection_method or "").startswith("QR")) else "URL",
@@ -211,7 +224,7 @@ def get_security_overview(db: Session = Depends(get_db)):
     } for r in recent_rows]
 
     sources = {}
-    for (rep,) in db.query(ScanRecord.engine_report).filter(ScanRecord.engine_report.isnot(None)).order_by(ScanRecord.created_at.desc()).limit(300).all():
+    for (rep,) in scans(ScanRecord.engine_report).filter(ScanRecord.engine_report.isnot(None)).order_by(ScanRecord.created_at.desc()).limit(300).all():
         for name, s in ((rep or {}).get("sources") or {}).items():
             slot = sources.setdefault(name, {"source": name, "queried": 0, "flagged": 0})
             if s.get("status") in ("ok", "no_data"):
