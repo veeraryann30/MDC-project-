@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, animate, useInView, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { Link2, QrCode, ArrowRight, RefreshCw, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
+import { formatTime } from '../lib/serverTime';
 import TiltCard from '../components/common/TiltCard';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -168,7 +169,7 @@ function Activity({ items }) {
               </span>
             )}
             <span className="w-10 shrink-0 text-right text-sm font-medium tabular-nums">{Math.round(a.score)}</span>
-            <span className="hidden w-20 shrink-0 text-right text-[12px] tabular-nums text-ctp-text-muted md:block">{a.time}</span>
+            <span className="hidden w-20 shrink-0 text-right text-[12px] tabular-nums text-ctp-text-muted md:block">{formatTime(a.created_at, a.time)}</span>
           </motion.li>
         );
       })}

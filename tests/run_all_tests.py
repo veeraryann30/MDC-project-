@@ -14,6 +14,8 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.append(ROOT_DIR)
 
+import tests  # noqa: E402,F401  (sets the offline flag and points the tests at a throwaway database)
+
 if __name__ == "__main__":
     print("=" * 65)
     print("  CATCH THE PHISH: FULL PLATFORM TEST SUITE EXECUTION")

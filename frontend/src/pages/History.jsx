@@ -6,6 +6,7 @@ import {
   MessageSquare, Briefcase, TrendingUp, Mail, Dna, Download, FileJson
 } from 'lucide-react';
 import { api } from '../services/api';
+import { formatDateTime, parseServerDate } from '../lib/serverTime';
 import ScamResultCard from '../components/common/ScamResultCard';
 
 export default function History({ setActivePage, setScanResult }) {
@@ -99,7 +100,7 @@ export default function History({ setActivePage, setScanResult }) {
           threat_intel_score: fullRecord.threat_intel_score,
           classification: fullRecord.classification,
           classification_label: fullRecord.classification,
-          summary_explanation: `Historical scan performed on ${new Date(fullRecord.created_at).toLocaleString()}`
+          summary_explanation: `Historical scan performed on ${(parseServerDate(fullRecord.created_at) || new Date()).toLocaleString()}`
         },
         threats_detected: fullRecord.detected_threats || [],
         safe_indicators: [],
@@ -323,7 +324,7 @@ export default function History({ setActivePage, setScanResult }) {
                         {getTierBadge(item.risk_tier, Math.round(item.risk_score))}
                       </td>
                       <td className="py-3.5 px-4 text-[#64748B] text-[11px]">
-                        {new Date(item.created_at).toLocaleDateString()} {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {formatDateTime(item.created_at)}
                       </td>
                       <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
@@ -380,7 +381,7 @@ export default function History({ setActivePage, setScanResult }) {
                         {getTierBadge(item.classification, Math.round(item.risk_score))}
                       </td>
                       <td className="py-3.5 px-4 text-[#64748B] text-[11px]">
-                        {new Date(item.created_at).toLocaleDateString()} {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {formatDateTime(item.created_at)}
                       </td>
                       <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">

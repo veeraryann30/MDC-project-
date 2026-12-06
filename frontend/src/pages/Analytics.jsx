@@ -8,6 +8,7 @@ import {
   ResponsiveContainer, AreaChart, Area, CartesianGrid, Legend 
 } from 'recharts';
 import { api } from '../services/api';
+import { parseServerDate } from '../lib/serverTime';
 
 export default function Analytics() {
   const [stats, setStats] = useState(null);
@@ -59,7 +60,7 @@ export default function Analytics() {
 
   const activityData = (stats?.recent_activity && stats.recent_activity.length > 0)
     ? stats.recent_activity.map((r, i) => ({
-        time: r.time || (r.timestamp ? new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : `T-${i}`),
+        time: r.time || (r.timestamp ? parseServerDate(r.timestamp)?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : `T-${i}`),
         score: typeof r.score === 'number' ? r.score : 50
       }))
     : [

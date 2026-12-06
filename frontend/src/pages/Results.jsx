@@ -7,6 +7,7 @@ import ThreatEngineReport from '../components/results/ThreatEngineReport';
 import TechnicalDetails from '../components/results/TechnicalDetails';
 import WhyRiskyPanel from '../components/results/WhyRiskyPanel';
 import { heroProps } from '../lib/heroProps';
+import { parseServerDate } from '../lib/serverTime';
 
 /**
  * Scan result. The first view is only the answer: verdict, one sentence, up to three actions and
@@ -58,7 +59,7 @@ Domain: ${domain}
 Verdict: ${label} (${score}/100)${result.engine ? `, ${result.engine.confidence.label.toLowerCase()} confidence` : ''}
 Findings: ${threats_detected.map((t) => t.title).join('; ') || 'No critical threat signatures'}
 ML: ${breakdown.ml_score ?? 0}%  Rules: ${breakdown.rule_score ?? 0}%
-Timestamp: ${created_at ? new Date(created_at).toUTCString() : new Date().toUTCString()}
+Timestamp: ${created_at ? (parseServerDate(created_at) || new Date()).toUTCString() : new Date().toUTCString()}
 The link was never opened by the scanner.`;
     navigator.clipboard.writeText(text);
     setCopied(true);

@@ -5,6 +5,7 @@ import {
   CheckCircle2, XCircle, Clock, Database, Layers, Radio, ExternalLink, History
 } from 'lucide-react';
 import { api } from '../services/api';
+import { formatDate } from '../lib/serverTime';
 import PhishTraceMap from '../components/phish-trace/PhishTraceMap';
 import IPReputationCard from '../components/phish-trace/IPReputationCard';
 import InfrastructureDetails from '../components/phish-trace/InfrastructureDetails';
@@ -287,7 +288,7 @@ export default function PhishTrace({ setActivePage }) {
                       </span>
                     </td>
                     <td className="py-2.5 text-[#64748B]">
-                      {item.created_at ? new Date(item.created_at).toLocaleDateString() : 'Recent'}
+                      {item.created_at ? formatDate(item.created_at) : 'Recent'}
                     </td>
                     <td className="py-2.5 text-right">
                       <button
