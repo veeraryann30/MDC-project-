@@ -23,7 +23,7 @@ from backend.app.services.rule_engine import RuleEngineService
 from backend.app.services.threat_engine import evaluate
 from ml.features.extractor import extract_features
 
-NAMES = ["VirusTotal", "Google Web Risk", "URLhaus", "urlscan.io"]
+NAMES = ["VirusTotal", "URLhaus", "urlscan.io"]
 
 
 def missing():
@@ -44,7 +44,7 @@ def _unlimited_budgets():
     from backend.app.services import threat_intel
     return [
         mock.patch.object(b, "allow", return_value=True)
-        for b in (intel_clients.budget_webrisk, intel_clients.budget_urlhaus,
+        for b in (intel_clients.budget_urlhaus,
                   intel_clients.budget_urlscan_search, intel_clients.budget_urlscan_submit, threat_intel._VT_BUDGET)
     ]
 
@@ -62,9 +62,9 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(r["verdict"], "SAFE")
         self.assertIn("Official brand domain", r["verified_by"])
 
-    def test_web_risk_flag_dominates_benign_looking_url(self):
+    def test_blocklist_flag_dominates_benign_looking_url(self):
         intel = missing()
-        intel["Google Web Risk"] = make_result("Google Web Risk", "ok", "malicious", 92, "Listed as phishing.")
+        intel["URLhaus"] = make_result("URLhaus", "ok", "malicious", 92, "Listed as phishing.")
         r = run_engine("https://totally-unknown-example-site.com/home", intel)
         self.assertEqual(r["verdict"], "DANGEROUS")
         self.assertGreaterEqual(r["score"], 92)
@@ -72,7 +72,6 @@ class TestEngine(unittest.TestCase):
 
     def test_correlated_sources_are_not_summed(self):
         intel = missing()
-        intel["Google Web Risk"] = make_result("Google Web Risk", "ok", "malicious", 92, "x")
         intel["URLhaus"] = make_result("URLhaus", "ok", "malicious", 95, "y")
         intel["VirusTotal"] = make_result("VirusTotal", "ok", "malicious", 90, "z", {"malicious": 8})
         r = run_engine("https://totally-unknown-example-site.com/home", intel)
@@ -87,7 +86,7 @@ class TestEngine(unittest.TestCase):
 
     def test_clean_reputation_does_not_hide_strong_local_signals(self):
         intel = missing()
-        intel["Google Web Risk"] = make_result("Google Web Risk", "ok", "clean", 0, "not listed")
+        intel["URLhaus"] = make_result("URLhaus", "ok", "clean", 0, "not listed")
         r = run_engine("http://paypa1-account-verification.xyz/login.php", intel)
         self.assertEqual(r["verdict"], "DANGEROUS")
         self.assertTrue(any("not flag" in c or "did not flag" in c for c in r["conflicts"]))
@@ -150,25 +149,8 @@ class TestProviders(unittest.TestCase):
             self.addCleanup(p.stop)
 
     def test_not_configured_is_reported_honestly(self):
-        with mock.patch.object(settings, "GOOGLE_WEB_RISK_API_KEY", ""), mock.patch.object(settings, "URLHAUS_AUTH_KEY", ""):
-            self.assertEqual(intel_clients.check_web_risk("http://a.example/")["status"], "not_configured")
+        with mock.patch.object(settings, "URLHAUS_AUTH_KEY", ""):
             self.assertEqual(intel_clients.check_urlhaus("http://a.example/", "a.example")["status"], "not_configured")
-
-    def test_web_risk_hit_and_miss(self):
-        with mock.patch.object(settings, "GOOGLE_WEB_RISK_API_KEY", "k"):
-            with mock.patch.object(intel_clients, "_http_json", return_value={"threat": {"threatTypes": ["SOCIAL_ENGINEERING"]}}):
-                r = intel_clients.check_web_risk("http://wr-hit.example/x")
-            self.assertEqual((r["status"], r["verdict"]), ("ok", "malicious"))
-            with mock.patch.object(intel_clients, "_http_json", return_value={}):
-                r = intel_clients.check_web_risk("http://wr-miss.example/x")
-            self.assertEqual((r["status"], r["verdict"]), ("ok", "clean"))
-
-    def test_web_risk_failure_is_error_not_clean(self):
-        with mock.patch.object(settings, "GOOGLE_WEB_RISK_API_KEY", "k"), \
-                mock.patch.object(intel_clients, "_http_json", side_effect=TimeoutError()):
-            r = intel_clients.check_web_risk("http://wr-timeout.example/x")
-        self.assertEqual(r["status"], "error")
-        self.assertNotEqual(r["verdict"], "clean")
 
     def test_urlhaus_url_listed_online(self):
         with mock.patch.object(settings, "URLHAUS_AUTH_KEY", "k"), mock.patch.object(
@@ -274,7 +256,7 @@ class TestReviewAgent(unittest.TestCase):
 
     def test_agent_cannot_lower_a_reputation_flagged_score(self):
         intel = missing()
-        intel["Google Web Risk"] = make_result("Google Web Risk", "ok", "malicious", 92, "Listed as phishing.")
+        intel["URLhaus"] = make_result("URLhaus", "ok", "malicious", 92, "Listed as phishing.")
         flagged = run_engine("https://totally-unknown-example-site.com/home", intel)
         rev = self.agent.decide(flagged, _opinion(0, 1.0))
         self.assertFalse(rev["applied"])

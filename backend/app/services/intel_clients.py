@@ -1,11 +1,11 @@
 """
 Threat-intelligence provider clients (all server-side; API keys never reach the browser).
 
-VirusTotal, Google Web Risk, URLhaus and urlscan.io all return the same result shape
+VirusTotal, URLhaus and urlscan.io all return the same result shape
 (see ``intel_common.make_result``). A provider that is not configured, rate limited or failing
 reports exactly that: it is never converted into a "clean" verdict.
 
-Privacy note: looking a URL up sends that URL to the provider. VirusTotal / Web Risk / URLhaus
+Privacy note: looking a URL up sends that URL to the provider. VirusTotal / URLhaus
 lookups are read-only. urlscan.io lookups only SEARCH existing public results; a new scan
 (which makes urlscan's infrastructure visit the page) happens only when the user explicitly
 requests the deep behavioural scan.
@@ -32,11 +32,9 @@ MAX_BODY = 5 * 1024 * 1024
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 _ttl = float(settings.INTEL_CACHE_TTL_SECONDS)
-_cache_webrisk = TTLCache(_ttl)
 _cache_urlhaus = TTLCache(min(_ttl, 1800))
 _cache_urlscan = TTLCache(_ttl)
 
-budget_webrisk = RateBudget(settings.WEB_RISK_REQUESTS_PER_MINUTE)
 budget_urlhaus = RateBudget(settings.URLHAUS_REQUESTS_PER_MINUTE)
 budget_urlscan_search = RateBudget(settings.URLSCAN_SEARCH_PER_MINUTE)
 budget_urlscan_submit = RateBudget(settings.URLSCAN_SUBMIT_PER_MINUTE)
@@ -96,48 +94,6 @@ def check_virustotal(url: str) -> Dict[str, Any]:
     verdict = {"malicious": MALICIOUS, "suspicious": SUSPICIOUS, "clean": CLEAN}.get(status_key, UNKNOWN)
     details = {"malicious": vt.get("malicious_count", 0), "suspicious": vt.get("suspicious_count", 0)}
     return _finish("virustotal", make_result(src, OK, verdict, vt.get("threat_score", 0.0), note, details, ms))
-
-
-# --------------------------------------------------------------------------- Google Web Risk
-_WEBRISK_SEVERITY = {"SOCIAL_ENGINEERING": 92.0, "MALWARE": 92.0, "UNWANTED_SOFTWARE": 70.0}
-_WEBRISK_LABEL = {"SOCIAL_ENGINEERING": "phishing / social engineering", "MALWARE": "malware", "UNWANTED_SOFTWARE": "unwanted software"}
-
-
-def check_web_risk(url: str) -> Dict[str, Any]:
-    src = "Google Web Risk"
-    if not settings.GOOGLE_WEB_RISK_API_KEY:
-        return make_result(src, NOT_CONFIGURED, note="Not configured. Set GOOGLE_WEB_RISK_API_KEY on the server.")
-    cached = _cache_webrisk.get(url)
-    if cached:
-        return dict(cached)
-    if not budget_webrisk.allow():
-        return _finish("webrisk", make_result(src, RATE_LIMITED, note="Local Web Risk call budget reached; retry shortly."))
-    t0 = time.monotonic()
-    q = urllib.parse.urlencode(
-        [("threatTypes", t) for t in ("MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE")] + [("uri", url)]
-    )
-    req = urllib.request.Request(
-        f"https://webrisk.googleapis.com/v1/uris:search?{q}",
-        headers={"X-Goog-Api-Key": settings.GOOGLE_WEB_RISK_API_KEY, "Accept": "application/json", "User-Agent": USER_AGENT},
-    )
-    try:
-        data = _http_json(req)
-        threat = (data or {}).get("threat") or {}
-        types: List[str] = [t for t in threat.get("threatTypes", []) if t in _WEBRISK_SEVERITY]
-        ms = _elapsed(t0)
-        if types:
-            score = max(_WEBRISK_SEVERITY[t] for t in types)
-            labels = ", ".join(_WEBRISK_LABEL[t] for t in types)
-            res = make_result(src, OK, MALICIOUS, score, f"Google Web Risk lists this URL as: {labels}.", {"threat_types": types}, ms)
-        else:
-            res = make_result(src, OK, CLEAN, 0, "Not on Google Web Risk's current phishing/malware/unwanted-software lists (this does not prove the site is safe).", {"threat_types": []}, ms)
-        _cache_webrisk.set(url, res)
-        return _finish("webrisk", res)
-    except urllib.error.HTTPError as e:
-        r = _http_error_result(src, e, t0)
-        return _finish("webrisk", r, r["note"])
-    except Exception as e:  # noqa: BLE001
-        return _finish("webrisk", make_result(src, ERROR, note=f"Web Risk query failed: {type(e).__name__}.", latency_ms=_elapsed(t0)), type(e).__name__)
 
 
 # --------------------------------------------------------------------------- URLhaus (abuse.ch)

@@ -6,7 +6,7 @@ Combines local analysis (ML + rules) with external reputation sources into ONE e
 
 Design principles (so the number means something):
 
-* Sources are NOT equal. Curated blocklists (Google Web Risk, URLhaus) are high precision;
+* Sources are NOT equal. Curated blocklists (URLhaus) are high precision;
   a single VirusTotal engine flag is weak, many are strong; local ML/rules cover everything
   but are probabilistic.
 * No double counting. VirusTotal aggregates engines that themselves ingest Safe Browsing and
@@ -33,7 +33,7 @@ SAFE_MAX = 30.0
 SUSPICIOUS_MAX = 60.0
 
 # Share of the confidence budget each source can provide when it answers.
-COVERAGE_WEIGHTS = {"VirusTotal": 0.25, "Google Web Risk": 0.25, "URLhaus": 0.10, "urlscan.io": 0.10}
+COVERAGE_WEIGHTS = {"VirusTotal": 0.40, "URLhaus": 0.15, "urlscan.io": 0.15}  # 0.70 here + LOCAL_COVERAGE 0.30 = 1.0
 LOCAL_COVERAGE = 0.30  # ML + rules always run
 
 OFFICIAL_DOMAINS = {d for ds in LEGITIMATE_BRAND_DOMAINS.values() for d in ds}

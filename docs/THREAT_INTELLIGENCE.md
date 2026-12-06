@@ -15,12 +15,11 @@ result, never silently treated as "clean".
 | Variable | Purpose | Where to get it |
 |---|---|---|
 | `VIRUSTOTAL_API_KEY` | Multi-engine URL reputation (malicious / suspicious counts) | virustotal.com -> profile -> API key (free tier: 4 lookups/min, 500/day) |
-| `GOOGLE_WEB_RISK_API_KEY` | Phishing, malware and unwanted-software lists | Google Cloud console -> enable **Web Risk API** -> Credentials -> API key (restrict the key to that API) |
 | `URLHAUS_AUTH_KEY` | Malware-distribution URLs and hosts | free key at auth.abuse.ch |
 | `URLSCAN_API_KEY` | Existing scan lookup + optional deep behavioural scan | urlscan.io -> profile -> API keys |
 | `GROQ_API_KEY` | AI analyst explanations (Llama) | console.groq.com/keys |
 | `GROQ_MODEL` | Model id (default `openai/gpt-oss-120b`) | console.groq.com/docs/models (Groq retires models; if calls return 404, pick a current one) |
-| `VT_REQUESTS_PER_MINUTE`, `WEB_RISK_REQUESTS_PER_MINUTE`, `URLHAUS_REQUESTS_PER_MINUTE`, `URLSCAN_SEARCH_PER_MINUTE`, `URLSCAN_SUBMIT_PER_MINUTE`, `GROQ_REQUESTS_PER_MINUTE` | Outbound call budgets (defaults fit free tiers) | - |
+| `VT_REQUESTS_PER_MINUTE`, `URLHAUS_REQUESTS_PER_MINUTE`, `URLSCAN_SEARCH_PER_MINUTE`, `URLSCAN_SUBMIT_PER_MINUTE`, `GROQ_REQUESTS_PER_MINUTE` | Outbound call budgets (defaults fit free tiers) | - |
 | `INTEL_CACHE_TTL_SECONDS` | How long provider answers are cached (default 3600) | - |
 | `SCAN_RATE_LIMIT_PER_MINUTE` | Per-IP limit on scan endpoints (default 20) | - |
 
@@ -32,7 +31,6 @@ are configured and the result of the last real call to each service.
 
 * **VirusTotal** - read-only report lookup (the URL is never submitted for a new scan). One engine flag is weak
   (score 50, suspicious); several are strong. A report analysed by fewer than 10 engines is "not enough to judge".
-* **Google Web Risk** - authoritative blocklist match (score 92 for phishing/malware, 70 for unwanted software).
 * **URLhaus** - exact URL match (95 online / 80 offline) or host match (70 / 50).
 * **urlscan.io** - searches *existing* results for the URL/domain (no visit). The **deep scan** button submits the URL
   as *unlisted*; urlscan.io's own servers then load the page and report redirects, requests and brand impersonation.

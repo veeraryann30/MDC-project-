@@ -117,7 +117,7 @@ def redact(text: Any) -> str:
     """Replace any configured API key/token inside ``text`` so a secret can never reach a response or the UI."""
     from backend.app.core.config import settings
     out = str(text or "")
-    for name in ("VIRUSTOTAL_API_KEY", "GOOGLE_WEB_RISK_API_KEY", "URLHAUS_AUTH_KEY", "URLSCAN_API_KEY",
+    for name in ("VIRUSTOTAL_API_KEY", "URLHAUS_AUTH_KEY", "URLSCAN_API_KEY",
                  "GROQ_API_KEY", "ABUSEIPDB_API_KEY", "IPINFO_API_KEY", "GOOGLE_SAFE_BROWSING_API_KEY"):
         secret = getattr(settings, name, "")
         if secret and len(secret) >= 8:

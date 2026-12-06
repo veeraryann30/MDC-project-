@@ -5,7 +5,7 @@ Pipeline (the target URL is never fetched):
   1. static feature extraction + rule engine + Random Forest / Logistic Regression
   2. network-safety verdict on the host (SSRF guard); unsafe hosts are never contacted
      and their URL is never sent to a third party
-  3. parallel reputation lookups: VirusTotal, Google Web Risk, URLhaus, urlscan.io (existing results)
+  3. parallel reputation lookups: VirusTotal, URLhaus, urlscan.io (existing results)
   4. short links: expanded hop-by-hop at the shortener only; the destination is analysed, not contacted
   5. optional TLS certificate inspection (handshake only, no HTTP request)
   6. unified engine -> score / verdict / confidence, then the AI analyst explains it
@@ -32,7 +32,7 @@ from ml.features.extractor import extract_features
 
 logger = logging.getLogger(__name__)
 
-SOURCE_NAMES = ["VirusTotal", "Google Web Risk", "URLhaus", "urlscan.io"]
+SOURCE_NAMES = ["VirusTotal", "URLhaus", "urlscan.io"]
 VERDICT_LABEL = {
     "SAFE": "Safe (Low Risk)", "SUSPICIOUS": "Suspicious (Exercise Caution)",
     "DANGEROUS": "Dangerous (Probable Threat)", "UNVERIFIED": "Unverified (Low Risk, Unconfirmed)",
@@ -61,12 +61,11 @@ class UrlAnalysisService:
             return {n: intel_clients.skipped(n, reason) for n in SOURCE_NAMES}
         jobs = {
             "VirusTotal": lambda: intel_clients.check_virustotal(url),
-            "Google Web Risk": lambda: intel_clients.check_web_risk(url),
             "URLhaus": lambda: intel_clients.check_urlhaus(url, domain),
             "urlscan.io": lambda: intel_clients.check_urlscan(url, domain),
         }
         results: Dict[str, Dict[str, Any]] = {}
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             futures = {pool.submit(fn): name for name, fn in jobs.items()}
             try:
                 for fut in as_completed(futures, timeout=settings.INTEL_TIMEOUT_SECONDS * 2 + 4):

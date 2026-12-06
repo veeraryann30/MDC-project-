@@ -437,7 +437,7 @@ class QRScannerService:
                     "created_at": datetime.utcnow(),
                 }
 
-            # Unified engine: ML (RF + LR), rules, VirusTotal / Web Risk / URLhaus / urlscan.io lookups,
+            # Unified engine: ML (RF + LR), rules, VirusTotal / URLhaus / urlscan.io lookups,
             # short-link expansion (shortener only), explanation. The destination is never opened.
             try:
                 r = UrlAnalysisService.analyze(norm_url, db, external=True, persist=True, is_qr=True)

@@ -62,7 +62,6 @@ def engines_status():
         _local("rules", "Heuristic rule engine", "Brand impersonation, typosquatting, keywords, shorteners", True),
         _local("qr_decoder", "QR decoder (OpenCV)", "Image and PDF QR extraction", qr_ok, f"OpenCV {cv_ver}" if cv_ver else ""),
         _external("virustotal", "VirusTotal", "Multi-engine URL reputation", bool(settings.VIRUSTOTAL_API_KEY)),
-        _external("webrisk", "Google Web Risk", "Phishing / malware / unwanted software lists", bool(settings.GOOGLE_WEB_RISK_API_KEY)),
         _external("urlhaus", "URLhaus", "Malware-distribution URL and host database", bool(settings.URLHAUS_AUTH_KEY)),
         _external("urlscan", "urlscan.io", "Website behaviour and redirect analysis", bool(settings.URLSCAN_API_KEY)),
         _external("groq", "Groq AI analyst", f"Explains evidence ({settings.GROQ_MODEL})", bool(settings.GROQ_API_KEY)),

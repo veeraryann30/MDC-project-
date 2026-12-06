@@ -67,7 +67,6 @@ class Settings:
 
     # Unified threat-detection engine (all optional: a missing key is reported honestly as
     # "not configured" in every result, never silently treated as "clean").
-    GOOGLE_WEB_RISK_API_KEY: str = _secret("GOOGLE_WEB_RISK_API_KEY")
     URLHAUS_AUTH_KEY: str = _secret("URLHAUS_AUTH_KEY")      # abuse.ch Auth-Key (free)
     URLSCAN_API_KEY: str = _secret("URLSCAN_API_KEY")
     GROQ_API_KEY: str = _secret("GROQ_API_KEY")
@@ -75,7 +74,6 @@ class Settings:
 
     # Outbound API budgets (calls per minute) so the platform stays inside each provider's free tier.
     VT_REQUESTS_PER_MINUTE: int = int(os.getenv("VT_REQUESTS_PER_MINUTE", "4"))
-    WEB_RISK_REQUESTS_PER_MINUTE: int = int(os.getenv("WEB_RISK_REQUESTS_PER_MINUTE", "60"))
     URLHAUS_REQUESTS_PER_MINUTE: int = int(os.getenv("URLHAUS_REQUESTS_PER_MINUTE", "30"))
     URLSCAN_SEARCH_PER_MINUTE: int = int(os.getenv("URLSCAN_SEARCH_PER_MINUTE", "20"))
     URLSCAN_SUBMIT_PER_MINUTE: int = int(os.getenv("URLSCAN_SUBMIT_PER_MINUTE", "5"))
